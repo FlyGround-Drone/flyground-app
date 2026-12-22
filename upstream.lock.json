@@ -1,0 +1,73 @@
+{
+  "flyground-map-editor": {
+    "commit": "700af98baa441d5800d8ad733f11bc5c1645c288",
+    "groups": [
+      "formats",
+      "editor"
+    ],
+    "files": {
+      "src/components/studio/fields.tsx": "b441aedd32f66cc1a1a2a5558f4486290277f6f92191a95a656fc7d9c89558c4",
+      "src/components/studio/flight.ts": "cf97ba03eb1432dd13661b4e50ec9f179c8efec86a60e82a9caa60ebef06f73b",
+      "src/components/studio/studio.css": "c1a430e8b065c8535e96235a5fc22faba31e34a7c563f9b9d5d541f36c2d950b",
+      "src/components/studio/words.ts": "eaab328ca0e9f55b96f8bec9082fe6d4c0ee975cb4f8a533c698296bf12ac4d9",
+      "src/lib/download.ts": "db62b0d98f0a6522649a78dc65ee2c5099aa678d9116c598e5ccb7e7cb7352d7",
+      "src/modules/catalog/fetch.ts": "c8983f56db9455f5874005515adebe9587af452f9d236e3a99cc92e4f7123a6d",
+      "src/modules/drones/model.ts": "587993589635927aca90e45964417ea76ad2e90b759bd6a16988b5db849e55db",
+      "src/modules/maps/assets.ts": "637c543fea68ba6af70c12e761cf415d02aa82de2a1e8083c4f7c827097eac78",
+      "src/modules/maps/contracts.ts": "67fe6f22edb46d04121d1197cd7ebba0c3e8e477f5c9037ec1264b7b1862899c",
+      "src/modules/maps/geometry.ts": "3325de69cbbed810f043a8cfda5215be16db0a17139c990549c38a506cb03277",
+      "src/modules/maps/model.ts": "ed8cb946cfd9c134fd67990882c9d7bf12a1c89169420832bc51e0582e98b0aa",
+      "src/modules/maps/scan.ts": "74f6d17ecb5aea1b98c94fd72dd5834ac91146447a73386ac6a64afb518fee57",
+      "src/modules/maps/schema.ts": "ea0bbd24c148865fc9b560286f272193bff7eacf5f0d120db9771dabf88837be",
+      "src/modules/render/spark-scene.tsx": "341fbfd27adc37bfe9816da34950e17274e3ea95e8c5d38253a63d2587bf4b30",
+      "src/modules/sim/math.ts": "cd6cefa652b34c6e7f2107a42285b16473b71c11545942dee1ebc91b45a6d371",
+      "src/modules/studio/document.ts": "b96ad225e13d5ad92fb9258c3e424519cbb59f04e05776d08a90a00be610c9bb",
+      "src/modules/studio/ground.ts": "bdc7fe56cb092a618332a594de2f6b7373acba4e5f5d19684f50fc6cd389b7f1",
+      "src/modules/studio/library.ts": "73fa6166db03ed4d229acf91528c98c90584b53c6dfc798aedc3bc77e6e63d5f",
+      "src/modules/studio/project.ts": "1d717d4905df3086542c14052e2a08638545cbf9197c045c3a6c06f1aaaca2c0",
+      "src/modules/studio/race.ts": "db7bd65cdd12d807d6b100b7e64bfc20daee220f41dc3c4078e376f26ed80e79",
+      "scripts/build-editor.mjs": "07d055ad6105bacccccbd6b69f93b6f628c0865f7c758a29af9f60881558fb23",
+      "src/components/studio/editor.tsx": "e7ec42551b21ab19c82f7c422b2593f64ec24bcdce20d9d6b54cd2fd678adec2",
+      "src/components/studio/files.ts": "38d197590a0183831e8462f83684eb7baefbeb87ddff448d8430909396095ed3",
+      "src/components/studio/plan.tsx": "901d50925b8f6ba139fb7a319622f8c0a6d06a68f3db018455498419e0201200",
+      "src/components/studio/route.tsx": "6b71b70e4a8bb41e04a79110c6dd24f5a5dc8ee37b9cf3ce87c8d7bc7f7cdd6e",
+      "src/components/studio/stage.tsx": "b2f7f3bec2ca800b5f7a7d37cdc1caf257a4021173960c87d9c9b7ae022cc467",
+      "src/components/studio/thumbnail.tsx": "0a6584c5f723a61a51ded85eef51399263d06000ef6a8c2f44c4e5ad7da97634",
+      "src/modules/maps/import.ts": "0e633a315adc6f6d1acd59886acce9c5974ecb0f60c2725a57ce19f67c608078",
+      "src/modules/render/load-model.ts": "5ca98818f526b121eb8ab3f1b3b8b3dec80bb1d494b03a780fdbfafae06d0e5b",
+      "src/modules/studio/colliders.ts": "16f43bb73e418385ca929008a9bfe42ad4f4f9d124f7fa44fabc93a988312758",
+      "src/modules/studio/kits.ts": "b5d82916916fca859a7ab7bd7281dc9f2e251c603bac422b3836e2eb4b01cc0c",
+      "src/modules/studio/models.ts": "2e3720d4a8fb9cbaa034df9cf896c14c269bd9d39a32e19fe051d86d6b8716e1",
+      "src/modules/studio/primitives.ts": "fed6f5ec60cc68e79d5292c528e769bb7d3f5d2831026859601ab7f1722ec6f0",
+      "src/modules/studio/scene.ts": "34eb4a89fc11b4f70e2e918563045db05fc024768e3be574c9180e46e3776bce",
+      "src/modules/studio/transforms.ts": "795cbe719295de529ae9dda185b753836202d78ec45382b8037654e1daa1f155"
+    }
+  },
+  "flyground-video-to-map": {
+    "commit": "a7968e55ba1bfde5e67ce0e398d868076370bb2f",
+    "groups": [
+      "video"
+    ],
+    "files": {
+      "scripts/build-video.mjs": "5a0ffd46ef8560c0d0275e9fb152d23bde2ecefc5493547ef43139f9997aad47",
+      "scripts/reconstruction/base.json.gz": "8ab2ba935210feb278ec2da350a9fd5468a7508c541dcc30bfbbb37e4869038c",
+      "scripts/reconstruction/small.json.gz": "f2fce07182549ea248bf5c2c1ca1afe99f2ed3bdfce6caaa73ab6b88c6239d92",
+      "src/components/studio/scan-review.tsx": "f19983213711075a23a9ac790cb776f5c3c6548efc0cbc7ea3f338c8e08144b5",
+      "src/components/studio/scan-view.tsx": "b66fda60176d88f2bf30346454c9e2c333f9f7936b703e7acc0cc7dd3a101e5c",
+      "src/components/studio/video.tsx": "28beaecd6b1c1cc1709350d6d79ef590eb6b3e905fdce50dd607187430a81eed",
+      "src/modules/studio/reconstruction/assemble.ts": "6a3913ab486b4bf7cb7a9979edca6443e73e1c05b0c3113abeff6680f01667e0",
+      "src/modules/studio/reconstruction/encode.ts": "567c8bf8a4f8acdb245129de44a11cf98fde65771ef8a09f54b2b0d934a28980",
+      "src/modules/studio/reconstruction/geometry.ts": "5b53e271b1d78bedf9f72e9604bcba52251df1930dd6a2d44551f811c8f0e228",
+      "src/modules/studio/reconstruction/model.ts": "664ba27beb940bae6839798cb089f479f097e9a3e1f8d8b34ec6ae1eaebf8ce2",
+      "src/modules/studio/reconstruction/models.json": "8280a5c51a38dabe39b6ebd138458b0261a5f245723c2951f59fda85490abc57",
+      "src/modules/studio/reconstruction/profiles.ts": "fd00ebfeb077817c0c7811e7bddec2db83fe1d99063ac846e64fb7fba8ab1ceb",
+      "src/modules/studio/reconstruction/review.ts": "f1cbd08eb37229a6f514fb8072e9c98c3e4c0f4c35030d1a101a72bca213e5b1",
+      "src/modules/studio/reconstruction/scan.worker.ts": "422c89ab0b3d9d1e102a8047fa47c6acb616df1a6fd15c6bd9ceda7254622262",
+      "src/modules/studio/reconstruction/selection.ts": "522a696242623feb1bbd33b31026c9ac9f8d335b06428768eb290e949b3f1fb7",
+      "src/modules/studio/reconstruction/splat-js.d.ts": "96cbea7e97828a79a28350de408d4f730cd0a1b644927f39bb60481f398905b2",
+      "src/modules/studio/reconstruction/training.ts": "218d36a3ad1acf890933ddc59861a2c4b653fae42ad20bcb804ef380c0580678",
+      "src/modules/studio/reconstruction/weights.ts": "15268d2d989f2dc157bf3f99c530ab32c321d9d8d91bf37ab2fa1ae0d549b72a",
+      "src/modules/studio/video.ts": "fb24a1ee188587586a383c84adb85b82b071bc47d353460fd8ad49ed8d27cda0"
+    }
+  }
+}

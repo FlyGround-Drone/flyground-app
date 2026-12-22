@@ -1,0 +1,768 @@
+.fleet {
+  padding: clamp(24px, 3vw, 48px) 0 90px;
+}
+.fleet-heading,
+.fleet-heading > div + div,
+.fleet-search,
+.fleet-toolbar,
+.fleet-groups,
+.fleet-applied,
+.fleet-sort,
+.fleet-actions,
+.aircraft-links,
+.fleet-tray,
+.fleet-select,
+.fleet-input,
+.fleet-applied button,
+.fleet-groups button,
+.fleet-tray button,
+.fleet-art span,
+.fleet-actions label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.fleet-heading,
+.fleet-toolbar,
+.fleet-actions {
+  justify-content: space-between;
+}
+.fleet-heading h1 {
+  font-size: clamp(38px, 4.1vw, 64px);
+  letter-spacing: -0.061em;
+  line-height: 1.04;
+  font-weight: 760;
+}
+.fleet-heading p {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--faint);
+}
+.fleet-heading > div + div {
+  flex-wrap: wrap;
+}
+.fleet-import {
+  margin: 20px 0;
+}
+.fleet-search {
+  margin-top: 32px;
+}
+.fleet-input,
+.fleet-select,
+.fleet .fleet-search [data-slot="button"] {
+  border-radius: 13px;
+  border: 1px solid #d5dfda;
+  background: white;
+  height: 52px;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 650;
+  box-shadow: 0 2px 3px #162c2e03;
+}
+.fleet-input {
+  flex: 1;
+  padding: 0 17px;
+  gap: 12px;
+  min-width: 0;
+}
+.fleet-input input {
+  font-size: 15px;
+  flex: 1;
+  width: 100%;
+  font-weight: 500;
+  min-width: 0;
+  outline: none;
+  height: 100%;
+}
+.fleet-input:focus-within {
+  outline: 3px solid #d67c41;
+  outline-offset: 2px;
+}
+.fleet-input input::placeholder {
+  color: #60716f;
+}
+.fleet-select {
+  position: relative;
+  min-width: 0;
+}
+.fleet-select select {
+  appearance: none;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 40px 0 17px;
+  border-radius: inherit;
+}
+.fleet-select svg {
+  position: absolute;
+  pointer-events: none;
+  right: 14px;
+}
+.fleet-search .fleet-select {
+  width: 205px;
+}
+.fleet .fleet-search [data-slot="button"] {
+  padding-inline: 22px;
+}
+.fleet .fleet-search [data-slot="button"][aria-expanded="true"],
+.fleet .fleet-search [data-slot="button"]:hover {
+  background: var(--secondary);
+}
+#aircraft-filters:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+#aircraft-filters .fleet-select {
+  height: 44px;
+  font-size: 13px;
+}
+.fleet-applied {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.fleet-applied button {
+  min-height: 34px;
+  background: var(--secondary);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 0 12px;
+}
+.fleet-applied button:last-child {
+  background: none;
+  text-decoration: underline;
+}
+.fleet-toolbar {
+  margin: 18px 0 24px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.fleet-groups {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.fleet-groups button,
+.fleet-sort {
+  font-size: 13px;
+  color: var(--faint);
+  font-weight: 650;
+}
+.fleet-groups button {
+  min-height: 42px;
+  padding: 0 14px;
+  gap: 8px;
+  border-radius: 11px;
+}
+.fleet-groups button:hover {
+  background: #e8eeeb;
+}
+.fleet-groups button[aria-pressed="true"] {
+  background: var(--primary);
+  color: white;
+}
+.fleet-groups small {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.81;
+}
+.fleet-sort {
+  font-size: 12px;
+  gap: 16px;
+}
+.fleet-sort .fleet-select {
+  background: none;
+  height: 42px;
+  border: none;
+  font-size: 13px;
+  box-shadow: none;
+}
+.fleet-sort select {
+  padding: 0 22px 0 24px;
+}
+.fleet-sort svg {
+  right: 0;
+}
+.fleet-sort svg:first-child {
+  left: 0;
+}
+.fleet-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.45vw, 22px);
+}
+.fleet-card {
+  --wash: #ccdce5;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 3px 8px #18342e04;
+  transition: box-shadow 0.24s ease;
+}
+.fleet-card[data-family="FPV"] {
+  --wash: #d3dfd1;
+}
+.fleet-card[data-use="Photography"],
+.fleet-card[data-use="Immersive"] {
+  --wash: #e5d6c3;
+}
+.fleet-card[data-use="Micro"],
+.fleet-card[data-use="Selfie"] {
+  --wash: #d2dde9;
+}
+.fleet-card[data-use="Cinema"],
+.fleet-card[data-use="Cinewhoop"] {
+  --wash: #dcd8e4;
+}
+.fleet-card[data-use="Racing"] {
+  --wash: #eed2c9;
+}
+.fleet-card:has(input:checked) {
+  border-color: #325b51;
+  box-shadow: 0 0 0 1px #325b51;
+}
+.fleet-studio {
+  position: relative;
+  isolation: isolate;
+  border-radius: 19px 19px 0 0;
+  background:
+    radial-gradient(ellipse at 42% 72%, #ffffffa6, transparent 71%),
+    linear-gradient(155deg, #ffffff33, transparent 60%), var(--wash);
+  aspect-ratio: 1.37;
+}
+.fleet-art {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.fleet-art img {
+  position: absolute;
+  top: 10%;
+  width: 100%;
+  height: 88%;
+  object-fit: contain;
+  z-index: 1;
+  transition: transform 0.32s ease;
+  filter: drop-shadow(0 5px 4px #26333712);
+}
+.fleet-art:before {
+  content: "";
+  position: absolute;
+  inset: auto 26% 12%;
+  height: 5%;
+  border-radius: 50%;
+  background: #21363e57;
+  filter: blur(11px);
+}
+.fleet-card:hover {
+  box-shadow: 0 9px 28px #21363210;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fleet-art:hover img,
+  .fleet-art:focus-visible img {
+    transform: translateY(-3%) scale(1.055);
+  }
+}
+.fleet-art span,
+.fleet-tag {
+  position: absolute;
+  left: 16px;
+  font-size: 11px;
+  color: #294044;
+  font-weight: 720;
+  letter-spacing: 0.01em;
+}
+.fleet-tag {
+  top: 16px;
+  pointer-events: none;
+}
+.fleet-art span {
+  bottom: 12px;
+  gap: 5px;
+  letter-spacing: 0.05em;
+}
+.fleet-favorite {
+  position: absolute;
+  right: 9px;
+  top: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #314449;
+  background: #ffffffa1;
+  z-index: 1;
+}
+.fleet-favorite:hover,
+.fleet-favorite[aria-pressed="true"] {
+  background: white;
+  color: #c84928;
+}
+.fleet-info {
+  padding: 18px 18px 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.fleet-info > span {
+  display: block;
+  color: #546962;
+  font-size: 11px;
+  font-weight: 770;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.fleet-info h2,
+.aircraft-detail [data-slot="dialog-title"],
+.fleet-empty h2,
+.fleet .comparison-section h2 {
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.036em;
+}
+.fleet-info h2 {
+  font-size: clamp(21px, 1.65vw, 26px);
+  margin: 5px 0 8px;
+}
+.fleet-info h2 button {
+  text-align: left;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.fleet-info h2 button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fleet-info p,
+.fleet-info .field {
+  font-size: 13px;
+  color: var(--faint);
+  line-height: 1.55;
+}
+.fleet-info .field {
+  margin-top: 14px;
+}
+.fleet-actions {
+  padding: 16px 16px 16px 18px;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.fleet-actions label {
+  gap: 7px;
+  min-height: 42px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  color: #344945;
+}
+.fleet-actions label:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.fleet-actions input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+}
+.aircraft-links {
+  gap: 7px;
+}
+.fleet-actions .aircraft-links [data-slot="button"] {
+  min-width: 42px;
+  padding: 0 12px;
+  font-size: 13px;
+  gap: 6px;
+  box-shadow: none;
+}
+.fleet-actions .aircraft-links a:last-child {
+  background: white;
+}
+.fleet-actions .aircraft-links a:last-child:hover {
+  background: var(--secondary);
+}
+.fleet-empty {
+  padding: 60px 12px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.fleet-empty h2,
+.fleet .comparison-section h2 {
+  font-size: 26px;
+}
+.fleet-empty p,
+.fleet .comparison-section p {
+  color: var(--faint);
+  font-size: 14px;
+  margin: 6px 0 18px;
+}
+.fleet-tray {
+  position: sticky;
+  bottom: 15px;
+  z-index: 2;
+  max-width: 100%;
+  width: fit-content;
+  margin: 20px auto 0;
+  background: #172e37;
+  color: white;
+  padding: 8px 10px 8px 16px;
+  box-shadow: 0 8px 28px #0f282c35;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.fleet-tray button {
+  min-height: 42px;
+  min-width: 0;
+  padding: 0 8px;
+}
+.fleet-tray svg {
+  flex-shrink: 0;
+}
+.fleet-tray button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 24ch;
+}
+.fleet-tray > span,
+.fleet-tray button:nth-child(3) {
+  color: #ffe1bc;
+  flex-shrink: 0;
+}
+.fleet-tray button:nth-child(3) {
+  background: var(--sun);
+  color: #18242a;
+  border-radius: 10px;
+  padding-inline: 16px;
+}
+.fleet .comparison-section {
+  scroll-margin: 32px;
+}
+.fleet .table-scroll {
+  background: white;
+}
+.fleet .table-scroll th,
+.fleet .table-scroll td {
+  font-size: 14px;
+  width: 33%;
+}
+.fleet .table-scroll thead {
+  background: var(--secondary);
+}
+.fleet .table-scroll thead th {
+  overflow-wrap: anywhere;
+}
+.manage-aircraft.disclosure {
+  margin: 12px 0 0;
+}
+.manage-aircraft.disclosure summary {
+  font-size: 13px;
+}
+.aircraft-detail[data-slot="dialog-content"] {
+  max-width: min(900px, calc(100vw - 28px));
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 22px;
+  padding: clamp(18px, 3vw, 34px);
+  display: block;
+  background: white;
+}
+.aircraft-detail [data-slot="dialog-header"] {
+  text-align: left;
+  padding-right: 24px;
+  overflow-wrap: anywhere;
+}
+.aircraft-detail [data-slot="dialog-title"] {
+  font-size: 32px;
+}
+.aircraft-detail [data-slot="dialog-close"] {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.aircraft-specs {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1.23fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.aircraft-specs > div {
+  min-width: 0;
+}
+.aircraft-specs .model-viewer {
+  margin: 0 0 16px;
+}
+.aircraft-specs .model-viewer button {
+  min-height: 38px;
+}
+.aircraft-specs .viewer-loading {
+  min-height: 250px;
+  display: grid;
+  place-items: center;
+}
+.aircraft-specs dl > div,
+.profile-summary span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  gap: 12px;
+}
+.aircraft-specs dl > div {
+  border-bottom: 1px solid var(--line);
+  padding: 11px 0;
+}
+.aircraft-specs dt {
+  color: var(--faint);
+  flex-shrink: 0;
+}
+.aircraft-specs dd {
+  text-align: right;
+  font-weight: 650;
+}
+.profile-summary {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  padding: 14px;
+  background: #edf3f0;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.aircraft-specs .field-hint {
+  margin: 15px 0;
+  line-height: 1.6;
+}
+.aircraft-specs .field-hint a {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  text-decoration: underline;
+}
+.aircraft-specs .aircraft-links {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+@media (max-width: 1190px) {
+  .fleet-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 960px) {
+  .fleet-toolbar {
+    gap: 4px;
+  }
+  .fleet-groups button {
+    padding-inline: 10px;
+  }
+  .fleet-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .fleet-heading > div + div {
+    margin-left: -12px;
+  }
+  .fleet-sort {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+@media (max-width: 880px) {
+  .fleet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aircraft-specs {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 660px) {
+  .fleet-heading p {
+    font-size: 13px;
+    max-width: 36ch;
+  }
+  .fleet-heading > div + div {
+    gap: 4px;
+  }
+  .fleet-heading [data-slot="button"] {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .fleet-search {
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+  .fleet-input {
+    flex-basis: 100%;
+  }
+  .fleet-input input,
+  .fleet-select select {
+    font-size: 16px;
+  }
+  .fleet-search .fleet-select {
+    width: auto;
+    flex: 1;
+  }
+  .fleet .fleet-search [data-slot="button"],
+  .fleet-select {
+    height: 46px;
+  }
+  #aircraft-filters:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #aircraft-filters select {
+    padding-left: 9px;
+    padding-right: 24px;
+    text-overflow: ellipsis;
+  }
+  #aircraft-filters svg {
+    right: 8px;
+  }
+  .fleet-groups {
+    gap: 2px;
+  }
+  .fleet-groups button {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .fleet-toolbar {
+    margin: 12px 0;
+  }
+  .fleet-tray {
+    padding-left: 5px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .fleet-tray button {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .fleet-tray button:nth-child(3) {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 589px) {
+  .fleet-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .fleet-studio {
+    aspect-ratio: 1.55;
+  }
+  .fleet-info h2 {
+    font-size: 25px;
+  }
+  .fleet-info,
+  .fleet-actions {
+    padding-inline: 20px;
+  }
+  .fleet-actions label {
+    font-size: 14px;
+  }
+  .fleet .table-scroll th,
+  .fleet .table-scroll td {
+    min-width: 91px;
+    padding: 10px 6px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}
+.aircraft-specs .model-viewer .field {
+  margin-top: 16px;
+  text-align: left;
+}
+.fleet-input kbd {
+  border: 1px solid var(--line);
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--faint);
+  font-size: 13px;
+}
+.fleet-return {
+  position: fixed;
+  bottom: 82px;
+  right: max(14px, 2vw);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: white;
+  background: var(--primary);
+  box-shadow: 0 4px 16px #13293335;
+}
+@media (pointer: coarse) {
+  .fleet-input kbd {
+    display: none;
+  }
+}
+.personal-hangar,#catalog{scroll-margin:20px;outline:none}
+.personal-hangar{margin-top:24px}
+#catalog{margin-top:clamp(36px,4vw,62px)}
+#catalog>h2{font-size:clamp(28px,2.4vw,38px)}
+#catalog>p{margin-top:8px;color:var(--faint);font-size:14px}
+#catalog .fleet-search{margin-top:20px}
+.empty-bench,.sync-callout,.bench-heading,.bench-heading h2,.bench-heading a,.add-aircraft,.empty-bench>div>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bench-heading,.sync-callout{justify-content:space-between;margin:16px 0}
+.bench-heading h2{font-weight:730;font-size:21px;letter-spacing:-.03em}
+.bench-heading h2 span{border-radius:8px;padding:3px 7px;background:var(--secondary);font-size:13px}
+.bench-heading a,.add-aircraft,.sync-callout a{min-height:42px;font-size:14px;font-weight:720;color:#27594e;gap:6px;cursor:pointer}
+.add-aircraft{margin-top:6px}
+.add-aircraft:hover,.bench-heading a:hover,.sync-callout a{text-decoration:underline;text-underline-offset:4px}
+.add-aircraft:disabled{opacity:.5}
+.bench-heading a svg{width:18px}
+.sync-callout{background:white;border:1px solid var(--line);border-radius:15px;padding:12px 18px;font-size:14px}
+.sync-callout span{flex:1;min-width:min(100%,210px)}
+.empty-bench{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;background:radial-gradient(ellipse at 82% 45%,#425954,#1e383d 58%,#152b34);color:white;padding:clamp(24px,3vw,48px)}
+.empty-bench>div:first-child{width:61%;position:relative;z-index:1}
+.empty-bench>div>span{color:#f7c589}
+.empty-bench h2{margin:12px 0}
+.empty-bench p{font-size:15px;line-height:1.55;max-width:48ch;color:#d9e3e3;margin-bottom:24px}
+.empty-bench a[data-slot=button]:first-child{color:#172329;background:#ffb765}
+.empty-bench a[data-slot=button]:last-child{background:transparent;border-color:#789292;color:#fff}
+.empty-bench a[data-slot=button]:hover{filter:brightness(1.13)}
+.blueprint{position:absolute;inset:0 0 0 auto;width:51%;display:grid;place-items:center;pointer-events:none}
+.blueprint:before,.blueprint:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#b3dacc15 1px,transparent 1px),linear-gradient(90deg,#b3dacc15 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.blueprint:after{inset:auto;width:60%;aspect-ratio:1;border:1px dashed #caebde48;border-radius:50%;background:none;box-shadow:0 0 0 42px #bdd1cd08,0 0 0 85px #bdd1cd06}
+.blueprint img{position:absolute;width:91%;height:100%;object-fit:contain;filter:drop-shadow(0 26px 16px #0e1e26a6);z-index:1;transform:rotate(-7deg)}
+@media(max-width:740px){
+ .fleet{padding-top:25px}
+ .empty-bench{padding:21px}
+ .empty-bench>div:first-child{width:100%}
+ .empty-bench h2{font-size:26px;max-width:11ch;margin-block:15px}
+ .empty-bench p{font-size:14px;margin-bottom:15px}
+ .blueprint{inset:0 0 auto auto;width:48%;height:135px}
+ .empty-bench>div>div{gap:7px}
+ .empty-bench a[data-slot=button]{flex-grow:1;font-size:13px;padding:6px 9px}
+ .bench-heading{gap:4px}
+ .bench-heading a{font-size:13px}
+ .fleet-heading{align-items:flex-start}
+}
+@media(max-width:395px){.blueprint{width:43%}.empty-bench h2{font-size:23px}.empty-bench>div>span{font-size:10px}}
+@media(max-width:740px){
+ .fleet-heading{flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px}
+ .fleet-heading>div+div{margin:0;gap:6px}
+ .fleet-heading>div+div [data-slot=button]{padding-inline:9px;font-size:12px}
+ .fleet-heading h1{font-size:34px}
+ .personal-hangar{margin-top:14px}
+ .bench-heading{margin:10px 0}
+ .bench-heading h2{font-size:18px}
+ .bench-heading a{min-height:36px}
+}

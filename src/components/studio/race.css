@@ -1,0 +1,94 @@
+.studio-race {
+  position: absolute;
+  z-index: 11;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #122523db;
+  backdrop-filter: blur(8px);
+  padding: 5px;
+  border-radius: 14px;
+  color: white;
+  text-align: center;
+  font-size: 13px;
+  width: max-content;
+  max-width: 95vw;
+  font-variant-numeric: tabular-nums;
+}
+.st-bearing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+}
+.st-bearing span:first-child {
+  color: #ffa060;
+  display: flex;
+}
+.studio-race summary {
+  cursor: pointer;
+  padding: 7px;
+}
+.studio-race.finish {
+  max-height: 70dvh;
+  overflow: auto;
+}
+.studio-race > strong {
+  display: block;
+  font-size: 46px;
+}
+.studio-race > span,
+.studio-race > b {
+  display: block;
+  margin: 3px;
+}
+.studio-race button,
+.studio-race select,
+.studio-board :is(input, select, button) {
+  border: 1px solid #72887b40;
+  background: #eaf1e9;
+  color: #20352a;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px;
+  margin: 2px;
+  max-width: 100%;
+  font-weight: 600;
+  cursor: pointer;
+}
+.studio-race button:first-child,
+.studio-board button {
+  background: #ff985b;
+  color: #222;
+}
+.studio-race svg {
+  width: 15px;
+  height: 15px;
+}
+.studio-board {
+  margin: 12px auto;
+  max-width: 480px;
+}
+.studio-board ol {
+  list-style: decimal inside;
+  text-align: left;
+}
+.studio-board li {
+  border-bottom: 1px solid #72887b40;
+  padding: 8px;
+}
+.studio-board input {
+  width: 140px;
+}
+@media (max-height: 500px) {
+  .studio-race {
+    top: 5px;
+    font-size: 11px;
+    max-width: 55vw;
+  }
+  .studio-race button {
+    padding: 5px;
+  }
+}

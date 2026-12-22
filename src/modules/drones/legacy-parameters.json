@@ -1,0 +1,152 @@
+[
+  {
+    "name": "p_roll",
+    "min": 0,
+    "max": 200
+  },
+  {
+    "name": "i_roll",
+    "min": 0,
+    "max": 250
+  },
+  {
+    "name": "d_roll",
+    "min": 0,
+    "max": 200
+  },
+  {
+    "name": "f_roll",
+    "min": 0,
+    "max": 500
+  },
+  {
+    "name": "roll_rc_rate",
+    "min": 10,
+    "max": 200
+  },
+  {
+    "name": "roll_expo",
+    "min": 0,
+    "max": 100
+  },
+  {
+    "name": "roll_srate",
+    "min": 0,
+    "max": 90
+  },
+  {
+    "name": "p_pitch",
+    "min": 0,
+    "max": 200
+  },
+  {
+    "name": "i_pitch",
+    "min": 0,
+    "max": 250
+  },
+  {
+    "name": "d_pitch",
+    "min": 0,
+    "max": 200
+  },
+  {
+    "name": "f_pitch",
+    "min": 0,
+    "max": 500
+  },
+  {
+    "name": "pitch_rc_rate",
+    "min": 10,
+    "max": 200
+  },
+  {
+    "name": "pitch_expo",
+    "min": 0,
+    "max": 100
+  },
+  {
+    "name": "pitch_srate",
+    "min": 0,
+    "max": 90
+  },
+  {
+    "name": "p_yaw",
+    "min": 0,
+    "max": 200
+  },
+  {
+    "name": "i_yaw",
+    "min": 0,
+    "max": 250
+  },
+  {
+    "name": "d_yaw",
+    "min": 0,
+    "max": 200
+  },
+  {
+    "name": "f_yaw",
+    "min": 0,
+    "max": 500
+  },
+  {
+    "name": "yaw_rc_rate",
+    "min": 10,
+    "max": 200
+  },
+  {
+    "name": "yaw_expo",
+    "min": 0,
+    "max": 100
+  },
+  {
+    "name": "yaw_srate",
+    "min": 0,
+    "max": 90
+  },
+  {
+    "name": "gyro_lpf1_static_hz",
+    "min": 20,
+    "max": 450
+  },
+  {
+    "name": "dterm_lpf1_static_hz",
+    "min": 10,
+    "max": 450
+  },
+  {
+    "name": "feedforward_boost",
+    "min": 0,
+    "max": 50
+  },
+  {
+    "name": "feedforward_smooth_factor",
+    "min": 0,
+    "max": 95
+  },
+  {
+    "name": "angle_limit",
+    "min": 10,
+    "max": 80
+  },
+  {
+    "name": "thr_mid",
+    "min": 0,
+    "max": 100
+  },
+  {
+    "name": "thr_expo",
+    "min": 0,
+    "max": 100
+  },
+  {
+    "name": "throttle_limit_percent",
+    "min": 25,
+    "max": 100
+  },
+  {
+    "name": "motor_output_limit",
+    "min": 25,
+    "max": 100
+  }
+]

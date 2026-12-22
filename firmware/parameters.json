@@ -1,0 +1,272 @@
+[
+  {
+    "name": "p_roll",
+    "label": "Roll P",
+    "group": "Response",
+    "min": 0,
+    "max": 1,
+    "default": 0.15,
+    "step": 0.005,
+    "binding": "RateControl::setPidGains.P"
+  },
+  {
+    "name": "i_roll",
+    "label": "Roll I",
+    "group": "Response",
+    "min": 0,
+    "max": 2,
+    "default": 0.2,
+    "step": 0.01,
+    "binding": "RateControl::setPidGains.I"
+  },
+  {
+    "name": "d_roll",
+    "label": "Roll D",
+    "group": "Response",
+    "min": 0,
+    "max": 0.1,
+    "default": 0.003,
+    "step": 0.001,
+    "binding": "RateControl::setPidGains.D"
+  },
+  {
+    "name": "f_roll",
+    "label": "Roll F",
+    "group": "Response",
+    "min": 0,
+    "max": 0.2,
+    "default": 0,
+    "step": 0.001,
+    "binding": "RateControl::setFeedForwardGain"
+  },
+  {
+    "name": "roll_rate_max",
+    "label": "Roll maximum rate (degrees/s)",
+    "group": "Stick response",
+    "min": 30,
+    "max": 1200,
+    "default": 360,
+    "step": 10,
+    "binding": "math::superexpo / AttitudeControl::setRateLimit"
+  },
+  {
+    "name": "roll_expo",
+    "label": "Roll expo",
+    "group": "Stick response",
+    "min": 0,
+    "max": 1,
+    "default": 0.25,
+    "step": 0.01,
+    "binding": "math::superexpo.e"
+  },
+  {
+    "name": "roll_superexpo",
+    "label": "Roll super expo",
+    "group": "Stick response",
+    "min": 0,
+    "max": 0.95,
+    "default": 0.5,
+    "step": 0.01,
+    "binding": "math::superexpo.g"
+  },
+  {
+    "name": "p_pitch",
+    "label": "Pitch P",
+    "group": "Response",
+    "min": 0,
+    "max": 1,
+    "default": 0.15,
+    "step": 0.005,
+    "binding": "RateControl::setPidGains.P"
+  },
+  {
+    "name": "i_pitch",
+    "label": "Pitch I",
+    "group": "Response",
+    "min": 0,
+    "max": 2,
+    "default": 0.2,
+    "step": 0.01,
+    "binding": "RateControl::setPidGains.I"
+  },
+  {
+    "name": "d_pitch",
+    "label": "Pitch D",
+    "group": "Response",
+    "min": 0,
+    "max": 0.1,
+    "default": 0.003,
+    "step": 0.001,
+    "binding": "RateControl::setPidGains.D"
+  },
+  {
+    "name": "f_pitch",
+    "label": "Pitch F",
+    "group": "Response",
+    "min": 0,
+    "max": 0.2,
+    "default": 0,
+    "step": 0.001,
+    "binding": "RateControl::setFeedForwardGain"
+  },
+  {
+    "name": "pitch_rate_max",
+    "label": "Pitch maximum rate (degrees/s)",
+    "group": "Stick response",
+    "min": 30,
+    "max": 1200,
+    "default": 360,
+    "step": 10,
+    "binding": "math::superexpo / AttitudeControl::setRateLimit"
+  },
+  {
+    "name": "pitch_expo",
+    "label": "Pitch expo",
+    "group": "Stick response",
+    "min": 0,
+    "max": 1,
+    "default": 0.25,
+    "step": 0.01,
+    "binding": "math::superexpo.e"
+  },
+  {
+    "name": "pitch_superexpo",
+    "label": "Pitch super expo",
+    "group": "Stick response",
+    "min": 0,
+    "max": 0.95,
+    "default": 0.5,
+    "step": 0.01,
+    "binding": "math::superexpo.g"
+  },
+  {
+    "name": "p_yaw",
+    "label": "Yaw P",
+    "group": "Response",
+    "min": 0,
+    "max": 1,
+    "default": 0.15,
+    "step": 0.005,
+    "binding": "RateControl::setPidGains.P"
+  },
+  {
+    "name": "i_yaw",
+    "label": "Yaw I",
+    "group": "Response",
+    "min": 0,
+    "max": 2,
+    "default": 0.2,
+    "step": 0.01,
+    "binding": "RateControl::setPidGains.I"
+  },
+  {
+    "name": "d_yaw",
+    "label": "Yaw D",
+    "group": "Response",
+    "min": 0,
+    "max": 0.1,
+    "default": 0.003,
+    "step": 0.001,
+    "binding": "RateControl::setPidGains.D"
+  },
+  {
+    "name": "f_yaw",
+    "label": "Yaw F",
+    "group": "Response",
+    "min": 0,
+    "max": 0.2,
+    "default": 0,
+    "step": 0.001,
+    "binding": "RateControl::setFeedForwardGain"
+  },
+  {
+    "name": "yaw_rate_max",
+    "label": "Yaw maximum rate (degrees/s)",
+    "group": "Stick response",
+    "min": 30,
+    "max": 1200,
+    "default": 240,
+    "step": 10,
+    "binding": "math::superexpo / AttitudeControl::setRateLimit"
+  },
+  {
+    "name": "yaw_expo",
+    "label": "Yaw expo",
+    "group": "Stick response",
+    "min": 0,
+    "max": 1,
+    "default": 0.25,
+    "step": 0.01,
+    "binding": "math::superexpo.e"
+  },
+  {
+    "name": "yaw_superexpo",
+    "label": "Yaw super expo",
+    "group": "Stick response",
+    "min": 0,
+    "max": 0.95,
+    "default": 0.5,
+    "step": 0.01,
+    "binding": "math::superexpo.g"
+  },
+  {
+    "name": "gyro_cutoff_hz",
+    "label": "Rotation smoothing cutoff (Hz)",
+    "group": "Smoothing",
+    "min": 20,
+    "max": 450,
+    "default": 200,
+    "step": 1,
+    "binding": "math::LowPassFilter2p gyro"
+  },
+  {
+    "name": "dterm_cutoff_hz",
+    "label": "D-term smoothing cutoff (Hz)",
+    "group": "Smoothing",
+    "min": 10,
+    "max": 450,
+    "default": 80,
+    "step": 1,
+    "binding": "math::LowPassFilter2p angular acceleration"
+  },
+  {
+    "name": "angle_limit",
+    "label": "Angle limit (degrees)",
+    "group": "Stabilization",
+    "min": 10,
+    "max": 80,
+    "default": 60,
+    "step": 1,
+    "binding": "AttitudeControl attitude setpoint"
+  },
+  {
+    "name": "attitude_gain",
+    "label": "Leveling response",
+    "group": "Stabilization",
+    "min": 1,
+    "max": 12,
+    "default": 6.5,
+    "step": 0.1,
+    "binding": "AttitudeControl::setProportionalGain"
+  },
+  {
+    "name": "throttle_limit_percent",
+    "label": "Throttle limit (%)",
+    "group": "Power",
+    "min": 25,
+    "max": 100,
+    "default": 100,
+    "step": 1,
+    "binding": "Simulator collective thrust scaling"
+  },
+  {
+    "name": "motor_output_limit",
+    "label": "Motor output limit (%)",
+    "group": "Power",
+    "min": 25,
+    "max": 100,
+    "default": 100,
+    "step": 1,
+    "binding": "Simulator actuator clamp and saturation feedback"
+  }
+]

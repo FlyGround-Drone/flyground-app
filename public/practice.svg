@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920">
+  <title>Practice arena with three gates</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#92b6c2"/><stop offset="1" stop-color="#f8f2de"/></linearGradient>
+    <linearGradient id="field" x2="0.4" y2="1"><stop stop-color="#afbd96"/><stop offset="1" stop-color="#667e74"/></linearGradient>
+    <path id="gate" d="M0 0V-330H400V0" fill="none" stroke-linejoin="round"/>
+    <g id="arch">
+      <path d="M0 0L260 100H660L400 0" fill="none" stroke="#455d58" stroke-width="24" opacity=".55"/>
+      <use href="#gate" stroke="#ba5327" stroke-width="30"/>
+      <use href="#gate" transform="translate(-6,-4)" stroke="#fa8548" stroke-width="26"/>
+      <path d="M0-86v-42m0-130v-42m400 42v-42m0 214v-42" stroke="#fff4dd" stroke-width="29"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v460H0z"/>
+  <circle cx="1300" cy="205" r="95" fill="#fff3cd"/>
+  <path fill="#9baea0" d="M0 290l345-90 200 122 339 51 310-64 121 18 285-68v230H0Z"/>
+  <path fill="#c6d1bc" d="M0 302l1140 90 460-60v128H0Z"/>
+  <path fill="url(#field)" d="M0 640l880-201 260-3 460 83v401H0Z"/>
+  <path d="M240 920l830-468M630 920l485-468M1050 920l87-468M0 740h1600M0 578h1600" stroke="#eaf1dd" stroke-width="5" opacity=".35"/>
+  <use href="#arch" transform="translate(1078 468) scale(.31)"/>
+  <use href="#arch" transform="translate(1040 541) scale(.57)"/>
+  <use href="#arch" transform="translate(940 682) scale(1.2)"/>
+</svg>
