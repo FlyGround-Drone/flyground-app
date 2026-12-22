@@ -203,7 +203,7 @@ export function AircraftDetail({ item, restoreFocus }: { item: Aircraft; restore
           )}
           <p className="field-hint">
             {tr("flightBehaviorComponentDataAndTuningAre")}{" "}
-            {model && (
+            {model && frames[model].url && (
               <a href={frames[model].url} target="_blank" rel="noopener noreferrer">
                 {tr("manufacturerReference")} <ArrowUpRight size={14} />
               </a>

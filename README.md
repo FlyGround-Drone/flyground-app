@@ -16,7 +16,11 @@ Open [127.0.0.1:3200](http://127.0.0.1:3200) in a current Chrome browser. No acc
 
 Choose **Fly now** or **First lesson**. Open **Maps → Create a map** to build a course or reconstruct a clip. In the 3D editor, import an exported JSON project, GLB or SPLAT. Use **Test flight** to try it immediately, or **Save locally** to fly later from Maps. Video reconstruction needs WebGPU and downloads model weights on first use.
 
-The practice arena and configurable training quad work without a catalog. The simulator pins both creative tools and exports reusable flight code in `exports.json`. Browser storage is tied to this address and browser profile. Export backups before clearing it.
+The practice arena and [configurable training quad](docs/aircraft.md) work without a catalog. The simulator pins both creative tools and exports reusable flight code in `exports.json`. Browser storage is tied to this address and browser profile. Export backups before clearing it.
+
+![Local flight](docs/desktop.png)
+
+[Touch layout](docs/touch.png)
 
 ## Develop
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { backup, remember, type Draft } from "@/modules/studio/drafts";
+import { backup, remember, saveProject, type Draft } from "@/modules/studio/drafts";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../ui/dialog";
 import { useWords } from "./words";
 
@@ -14,7 +14,7 @@ export function Save({ d, close, saved }: { d: Draft; close: () => void; saved: 
       <button className="primary" onClick={async () => {
         try {
           await remember("local", d);
-          await (await import("@/modules/studio/drafts")).saveProject(d);
+          await saveProject(d);
           saved(d);
         } catch { fail(true); }
       }}>{w("save")}</button>

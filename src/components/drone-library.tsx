@@ -258,9 +258,7 @@ export default function DroneLibrary() {
   const refresh = useCallback(async () => {
     const result = await getHangar();
     setFleet(result);
-    setResume(
-      (await draftFor(result.owner)) ? "mine" : result.owner && (await draftFor(null)) ? "guest" : "",
-    );
+    setResume((await draftFor(result.owner)) ? "mine" : "");
   }, []);
   useEffect(() => {
     let active = true;

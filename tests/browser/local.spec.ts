@@ -13,6 +13,8 @@ test("local workspace", async ({ page, baseURL }, info) => {
   await page.getByRole("link", { name: "Fly now" }).click();
   const start = page.getByRole("button", { name: "Start session", exact: true });
   await expect(start).toBeEnabled();
+  await expect(page.locator(".language-toggle")).toHaveCount(0);
+  if (process.env.CAPTURE_DOCS) await page.screenshot({path: "docs/" + info.project.name + ".png"});
   await start.click();
   await page.getByRole("button", { name: "Arm motors", exact: true }).click();
   await expect(page.locator(".flight-state")).toHaveText("IN FLIGHT");
@@ -29,6 +31,5 @@ test("local workspace", async ({ page, baseURL }, info) => {
   await page.goto("/maps");
   await page.getByRole("article").filter({hasText:"Local course"}).getByRole("link",{name:/Fly here/}).click();
   await expect(start).toBeEnabled();
-  if (process.env.CAPTURE_DOCS) await page.screenshot({path: "docs/" + info.project.name + ".png"});
   expect(unexpected).toEqual([]);
 });

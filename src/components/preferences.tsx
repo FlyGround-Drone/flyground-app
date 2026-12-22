@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 import { createContext, useContext, useState } from "react";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import { Check, Globe2 } from "lucide-react";
@@ -12,6 +13,7 @@ export function usePreferences() { return useContext(Preferences)!; }
 export function PreferencesProvider({ children, initial }: {
   children: React.ReactNode; initial: { locale: Locale; messages: Catalog };
 }) {
+  const pathname = usePathname();
   const [{locale, messages}, change] = useState(initial);
   const [busy, setBusy] = useState(false), [error, fail] = useState(false);
   async function select(code: Locale) {
@@ -28,7 +30,7 @@ export function PreferencesProvider({ children, initial }: {
   return <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
     <Preferences.Provider value={{ select, busy, error }}>
       {children}
-      <LanguageMenu />
+      {pathname !== "/fly" && !pathname.startsWith("/drones") && <LanguageMenu />}
     </Preferences.Provider>
   </NextIntlClientProvider>;
 }

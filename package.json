@@ -19,7 +19,7 @@
     "build:worker": "node scripts/build-worker.mjs",
     "licenses": "node scripts/license-inventory.mjs",
     "upstream": "node scripts/upstream.mjs",
-    "check": "npm run upstream && npm run typecheck && npm run lint && npm test && npm run test:firmware",
+    "check": "node scripts/check-distribution.mjs && npm run upstream && npm run typecheck && npm run lint && npm test && npm run test:firmware",
     "prepare:browser": "bash scripts/prepare-browser.sh",
     "test:firmware": "node scripts/test-firmware.mjs",
     "setup:toolchain": "python3 scripts/setup-toolchain.py",

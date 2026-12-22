@@ -33,7 +33,7 @@ export default function MapLibrary() {
       .catch(() => {
         if (!disposed)
           setError(
-            "Your browser could not open local map storage. Check storage permissions or choose a public map.",
+            "Local map storage is unavailable. Check browser permissions or use the arena.",
           );
       })
       .finally(() => {

@@ -151,7 +151,6 @@ export default function DroneEditor() {
   const [visual, setVisual] = useState<Visual>({});
   const [source, setSource] = useState<Draft>();
   const [importing, setImporting] = useState(false);
-  const [resumed, setResumed] = useState(false);
   const leaving = useRef(false);
   const dirty = !!current && (JSON.stringify(current) !== baseline || source?.visual !== visual);
   useEffect(() => {
@@ -187,7 +186,7 @@ export default function DroneEditor() {
         const id = params.get("id") ?? undefined;
         const record = fleet.rows.find((row) => row.build.id === id);
         const resume = params.get("resume");
-        const restored = resume ? await draftFor(resume === "guest" ? null : fleet.owner) : undefined;
+        const restored = resume ? await draftFor(fleet.owner) : undefined;
         if (disposed) return;
         if (id?.startsWith("local-") && !record)
           throw new Error("This aircraft is not in this browser.");
@@ -199,7 +198,6 @@ export default function DroneEditor() {
         const appearance = previous.appearance?.custom || previous.file ? previous : {};
         const expected = restored ? restored.expected : duplicate ? null : record!.tag;
         setSource({ owner: fleet.owner, build: draft, visual: appearance, expected });
-        setResumed(resume === "guest" && !!restored);
         setVisual(appearance);
         if (draft.needsReview)
           setMessage(
@@ -277,10 +275,6 @@ export default function DroneEditor() {
           profile: { ...parsed.data.profile, id: build.id, confidence: "experimental" },
         },
       });
-      if (resumed) {
-        await discardDraft(null);
-        setResumed(false);
-      }
       leaving.current = true;
       router.push("/drones?selected=" + build.id);
     } catch (error) {
