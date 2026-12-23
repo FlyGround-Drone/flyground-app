@@ -1,6 +1,6 @@
 {
   "flyground-map-editor": {
-    "commit": "a1dd89122d8099a187a7c062d0679060cf4b7ac3",
+    "commit": "97d138f164c31b469afd93136ea810aae552987b",
     "groups": [
       "formats",
       "ui",
@@ -9,14 +9,14 @@
       "storage"
     ],
     "sha256": "b26bed5bad8f4824a9079785cd765a8ae581e73b2bd7c468afb1324c0a9a2893",
-    "archive": "46142faafd55e173026671e6e8347f2e70b7850abe3df6ad3b24981ba931fc68"
+    "archive": "d02d6e9deefc095020ff338eeb38de2d2dab9d5ed93bf7fbad2adb3a75630436"
   },
   "flyground-video-to-map": {
-    "commit": "b740a83c760de2d5577af77fac6fd3943c553206",
+    "commit": "c5134b178d04085bd7fb20d77c0259da2f0d23c0",
     "groups": [
       "video"
     ],
     "sha256": "68c5425fbf382d3641ba4cb15d36cfd0978d0f6515e6402458717a4ead5c2966",
-    "archive": "486c109530b053e7087465660c84b29346f9440dade319e8d0ab6315cfc8a6b5"
+    "archive": "7d93365148acd328d78d6c7b8fa6b8955bb32e70cd08564396bd6090847d6d6e"
   }
 }
