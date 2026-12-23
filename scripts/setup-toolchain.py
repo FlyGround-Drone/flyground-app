@@ -3,7 +3,7 @@
 from pathlib import Path
 import subprocess
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path.cwd()
 SDK = ROOT / '.cache/emsdk'
 COMMIT = '35ff8a6d150541276abbc6bae512ca90bcfbe220'
 VERSION = '6.0.12'

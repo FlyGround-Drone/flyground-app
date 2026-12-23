@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
-import type { Profile } from "@/modules/osd/profiles";
-import { VideoCanvas } from "@/modules/osd/software";
+import type { Profile } from "../modules/osd/profiles";
+import { VideoCanvas } from "../modules/osd/software";
+import { drawCover } from "@/platform/osd";
 
 // Keep the editor usable offline or when there is no catalog cover.
 function course(ctx: CanvasRenderingContext2D) {
@@ -49,6 +50,7 @@ export function OsdPreview({ profile, signal }: { profile: Profile; signal: numb
     latest.current = { profile, signal };
   }, [profile, signal]);
   useEffect(() => {
+    const abort = new AbortController();
     const video = new VideoCanvas(canvas.current!);
     video.resize(960, 540);
     const ctx = video.source;
@@ -56,6 +58,7 @@ export function OsdPreview({ profile, signal }: { profile: Profile; signal: numb
     ctx.scale(1.5, 1.5);
     course(ctx);
     ctx.restore();
+    void drawCover(ctx, abort.signal).catch(() => {});
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const render = () => {
       const { profile, signal } = latest.current;
@@ -65,6 +68,7 @@ export function OsdPreview({ profile, signal }: { profile: Profile; signal: numb
     const timer = setInterval(render, 80);
     return () => {
       clearInterval(timer);
+      abort.abort();
     };
   }, []);
   return <canvas aria-hidden ref={canvas} />;

@@ -1,5 +1,6 @@
 "use client";
-import { useLabel } from "@/i18n/labels";
+import { track } from "@/platform/events";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -22,11 +23,11 @@ import {
   X,
 } from "lucide-react";
 import { SiteHeader } from "./site-header";
-import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
+import { Button } from "@flyground/editor/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@flyground/editor/components/ui/dialog";
 import { AircraftDetail, AircraftImage, AircraftLinks, ManageAircraft } from "./aircraft-detail";
 import { AircraftComparison } from "./aircraft-comparison";
-import { DRONES } from "@/modules/drones/catalog";
+import { DRONES } from "../modules/drones/catalog";
 import {
   describeAircraft,
   facetKeys,
@@ -39,20 +40,18 @@ import {
   type Aircraft,
   type Facet,
   type Filters,
-} from "@/modules/drones/discovery";
+} from "../modules/drones/discovery";
 import {
   builtinBuild,
   available,
-  getHangar,
   saveDraft,
   importedCopy,
-  draftFor,
-  type Hangar,
   removeBuild,
   listFavorites,
   saveFavorites,
 } from "@/modules/drones/storage";
 import { HangarBench } from "./hangar-bench";
+import { useFleet } from "@/platform/fleet";
 import { PageSkeleton } from "./page-skeleton";
 
 const icons = [Layers3, Glasses, Camera, Heart, UserRound];
@@ -240,9 +239,9 @@ export default function DroneLibrary() {
   const brands = new Set(stock.map((item) => item.brand)).size;
   const localize = useLabel();
   const tr = useTranslations();
-  const [fleet, setFleet] = useState<Hangar>();
+  const extension = useFleet();
+  const { fleet, setFleet, resume, refresh } = extension;
   const [activeId, setActiveId] = useState("");
-  const [resume, setResume] = useState("");
   const saved = useMemo(() => (fleet ? available(fleet) : []), [fleet]);
   const active = saved.find((b) => b.id === activeId) ?? saved[0];
   const bench = useRef<HTMLElement>(null);
@@ -255,11 +254,6 @@ export default function DroneLibrary() {
     [busy, setBusy] = useState(false);
   const [importing, setImporting] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
-  const refresh = useCallback(async () => {
-    const result = await getHangar();
-    setFleet(result);
-    setResume((await draftFor(result.owner)) ? "mine" : "");
-  }, []);
   useEffect(() => {
     let active = true;
     const restore = () => setFilters(readFilters(location.search));
@@ -294,7 +288,7 @@ export default function DroneLibrary() {
       window.removeEventListener("online", sync);
       window.removeEventListener("focus", sync);
     };
-  }, [refresh]);
+  }, [refresh, setFleet]);
   function change(f: Filters) {
     setFilters(f);
     const query = filterQuery(f);
@@ -321,7 +315,7 @@ export default function DroneLibrary() {
     if (!fleet) return;
     const { build, legacy } = importedCopy(source);
     const next = await saveDraft({ build, legacy, owner: fleet.owner, expected: null }, false);
-    setFleet(next);
+    if (!extension.accept(next)) return;
     setActiveId(build.id);
     change({});
     bench.current?.focus();
@@ -401,12 +395,14 @@ export default function DroneLibrary() {
             {localize(message)}
           </p>
         )}
+        {extension.dialog}
         {resume && (
           <div className="sync-callout">
             <span>{tr("unsavedDraft")}</span>
             <Link href={"/drones/edit?resume=" + resume}>{tr("resumeDraft")}</Link>
           </div>
         )}
+        {extension.notices(busy, act)}
         <section className="personal-hangar" ref={bench} tabIndex={-1} aria-label={tr("myAircraft")}>
           {!fleet ? (
             <PageSkeleton kind="workshop" title={tr("loadingAircraft")} />
@@ -426,6 +422,7 @@ export default function DroneLibrary() {
                 <HangarBench items={saved} selected={active} change={(b) => setActiveId(b.id)}>
                   {active.needsReview && <p>{tr("reviewFlightSettingsInTheWorkshopBefore")}</p>}
                   <AircraftLinks item={describeAircraft(active)} full />
+                  {extension.actions(active)}
                   <ManageAircraft item={describeAircraft(active)} remove={() => setRemove(active.id)} />
                 </HangarBench>
               )}
@@ -505,6 +502,7 @@ export default function DroneLibrary() {
                 comparing = comparison.includes(id);
               const inspect = (e: React.MouseEvent<HTMLButtonElement>) => {
                 opener.current = e.currentTarget;
+                track({ event: "feature_used", feature: "aircraft_inspected" });
                 setDetails(item);
               };
               return (

@@ -1,4 +1,4 @@
-import { engine } from "../catalog/engine";
+import { engine } from "@/modules/catalog/engine";
 // One flyable configuration per airframe. Dimensions in mm, mass in g, speeds in m/s.
 // See docs/aircraft.md for reference conditions and the limits of the estimates.
 export type Region = "eu" | "international";

@@ -1,9 +1,9 @@
-import { useLabel, useCoverageLabel } from "@/i18n/labels";
+import { useLabel, useCoverageLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
-import { LanguageMenu } from "./preferences";
+import { LanguageMenu } from "@/components/preferences";
 import Link from "next/link";
 import { ArrowUpRight, Gamepad2, Smartphone, Keyboard } from "lucide-react";
-import { Button } from "./ui/button";
+import { Button } from "@flyground/editor/components/ui/button";
 import { AircraftButton } from "./flight-aircraft";
 import { FlightProfiles } from "./flight-profiles";
 import { OsdButton } from "./osd-editor";

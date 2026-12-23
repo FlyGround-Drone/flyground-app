@@ -1,9 +1,9 @@
 "use client";
-import { useLabel } from "@/i18n/labels";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { frameAt, type Replay, type ReplayFrame } from "@/modules/replays/contracts";
+import { frameAt, type Replay, type ReplayFrame } from "../modules/replays/contracts";
 const metrics = {
   altitude: { label: "Altitude (m, world frame)", read: (f: ReplayFrame) => f.snapshot.position.z },
   speed: { label: "Speed (m/s)", read: (f: ReplayFrame) => Math.hypot(f.snapshot.velocity.x, f.snapshot.velocity.y, f.snapshot.velocity.z) },

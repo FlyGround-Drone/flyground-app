@@ -1,19 +1,20 @@
 "use client";
 import { RacePanel } from "./studio/race-panel";
-import { useLabel, useCoverageLabel } from "@/i18n/labels";
+import { useLabel, useCoverageLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFlightSession, type SessionOptions } from "./use-flight-session";
-import { seriesEntry } from "@/modules/drones/series";
+import { seriesEntry } from "../modules/drones/series";
+import { CookieLink, FlightGate, TimeLeft, useFlightEvents, usePlace } from "@/platform/deck";
 import { AircraftButton, FlightAircraft } from "./flight-aircraft";
 import { FlightSetup } from "./flight-setup";
 import { FlightInstruments } from "./flight-instruments";
 import { FlightOsd, GoggleToggle } from "./flight-goggles";
 import { OsdButton } from "./osd-editor";
-import { keyLabel } from "@/modules/input/keyboard";
-import type { Settings } from "@/modules/input/settings";
+import { keyLabel } from "../modules/input/keyboard";
+import type { Settings } from "../modules/input/settings";
 import { visualFor, withVisual } from "@/modules/drones/visual";
-import { buildSchema } from "@/modules/drones/schema";
+import { buildSchema } from "../modules/drones/schema";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
@@ -34,14 +35,14 @@ import {
   Smartphone,
 } from "lucide-react";
 import { VideoLink } from "./video-link";
-import { Brand } from "./brand";
-import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Brand } from "@flyground/editor/components/brand";
+import { Button } from "@flyground/editor/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@flyground/editor/components/ui/dialog";
 import { ControlSettings } from "./control-settings";
 import { StickDisplay } from "./stick-mode";
 import { TouchSticks } from "./touch-sticks";
-import Viewport, { type RenderStats } from "@/modules/render/viewport";
-import { downloadText } from "@/lib/download";
+import Viewport, { type RenderStats } from "../modules/render/viewport";
+import { downloadText } from "@flyground/editor/lib/download";
 const TuningEditor = dynamic(() => import("./tuning-editor").then((m) => m.TuningEditor));
 
 export default function FlightDeck(options: SessionOptions) {
@@ -89,7 +90,7 @@ export default function FlightDeck(options: SessionOptions) {
   } = session;
   const { ended, goggles, osd } = session;
   const { manifest } = flightMap;
-  const locationName = manifest.name;
+  const { locationName, launch } = usePlace(manifest);
   const [setupOpen, setSetupOpen] = useState(false);
   const [picker,setPicker] = useState(false);
   const pickerOpener = useRef<HTMLElement|null>(null);
@@ -138,6 +139,7 @@ export default function FlightDeck(options: SessionOptions) {
   const liveSpeed = snapshot?.speedProfile ?? selectedBuild.speedProfile;
   const elapsed = snapshot?.time ?? 0,
     armed = running && !!snapshot?.armed;
+  useFlightEvents(session, armed, !!exercise);
   const key = (name: keyof Settings["keys"]) => localize(keyLabel(settings.keys[name], settings.layout));
   return (
     <div
@@ -229,6 +231,7 @@ export default function FlightDeck(options: SessionOptions) {
         {goggles && <FlightOsd session={session} mode={entry && liveSpeed !== undefined
           ? localize(entry.speeds[liveSpeed].name) : localize(sticks.mode).toUpperCase()}/>}
         <div className="flight-topline">
+          {session.time && <TimeLeft time={session.time} />}
           <span className={`flight-state ${running ? "live" : ""}`}>
             <span className="status-dot" />
             {!ready ? tr("preparing") : running ? (armed ? tr("inFlight") : tr("disarmed")) : tr("paused")}
@@ -333,7 +336,7 @@ export default function FlightDeck(options: SessionOptions) {
           <span />
         </div>
         {!goggles && <FlightInstruments session={session} />}
-        {!running && (
+        {!running && session.block !== "offline" && (
           <div className="pause-card">
             <div className="pause-eyebrow">
               {tr("flightMode")} <span> / </span>
@@ -360,7 +363,7 @@ export default function FlightDeck(options: SessionOptions) {
                   : ended
                     ? tr("flightEndedResetToFlyAgain")
                     : ready
-                      ? localize(notice) || ""
+                      ? localize(notice) || (launch ? launch + " · " + localize(scanStatus.text) : "")
                       : "")}
             </p>
             <div className="launch-actions">
@@ -532,6 +535,7 @@ export default function FlightDeck(options: SessionOptions) {
           </button>
         </div>
       )}
+      {session.block && <FlightGate session={session} />}
       <Dialog
         open={open}
         onOpenChange={(value) => {
@@ -617,6 +621,7 @@ export default function FlightDeck(options: SessionOptions) {
           <p className="field-hint">
             {tr("practicePointsRestartLevelAndStationaryWith")}
           </p>
+          <CookieLink />
           <details className="disclosure">
             <summary>{tr("flightDetailsPerformance")}</summary>
             <p className="field-hint">

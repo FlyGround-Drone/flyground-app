@@ -2,9 +2,9 @@ import {seriesEntry} from "../drones/series";
 import { conditionsSchema } from "../sim/conditions";
 import { z } from "zod";
 import { buildSchema, legacyBuildSchema } from "../drones/schema";
-import {worldSchema,worldPosition,margin} from "../maps/worlds";
-import { point } from "../studio/project";
-import { mapSchema, vectorSchema } from "../maps/schema";
+import {worldSchema,worldPosition,margin} from "@/modules/maps/worlds";
+import { point } from "@flyground/editor/modules/studio/project";
+import { mapSchema, vectorSchema } from "@flyground/editor/modules/maps/schema";
 import type { Controls, Snapshot } from "../sim/contracts";
 
 export const MAX_REPLAY_FRAMES = 6000;

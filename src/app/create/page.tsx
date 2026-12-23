@@ -1,3 +1,4 @@
+import { studioParams } from "@/platform/studio";
 import CreateStudio from "@/components/studio/create";
 
 export default async function Create({
@@ -7,7 +8,7 @@ export default async function Create({
 }) {
   const values = await searchParams;
   const query = new URLSearchParams();
-  for (const key of ["align", "id", "draft"]) {
+  for (const key of studioParams) {
     const value = values[key];
     if (typeof value === "string") query.set(key, value);
   }

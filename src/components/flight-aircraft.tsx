@@ -2,14 +2,14 @@
 import { Check, ChevronsUpDown, Search, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { describeAircraft, findAircraft } from "@/modules/drones/discovery";
-import type { DroneBuild } from "@/modules/drones/schema";
+import { describeAircraft, findAircraft } from "../modules/drones/discovery";
+import type { DroneBuild } from "../modules/drones/schema";
 import { listBuilds, listFavorites } from "@/modules/drones/storage";
 import { prepareChase, visualFor } from "@/modules/drones/visual";
 import { AircraftImage } from "./aircraft-detail";
 import { HangarBench } from "./hangar-bench";
-import { Button } from "./ui/button";
-import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Button } from "@flyground/editor/components/ui/button";
+import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@flyground/editor/components/ui/dialog";
 import type { FlightSession } from "./use-flight-session";
 export function AircraftButton({ session, open }: { session: FlightSession; open: () => void }) {
   const tr = useTranslations();

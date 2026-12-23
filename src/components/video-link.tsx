@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { Snapshot } from "@/modules/sim/contracts";
+import type { Snapshot } from "../modules/sim/contracts";
 
 export function VideoLink({ snapshot, ended }: { snapshot: Snapshot | null; ended?: "water" | "signal" }) {
   const tr = useTranslations();

@@ -1,11 +1,17 @@
 "use client";
 import { useMessages } from "next-intl";
-import english from "./en.json";
+import english from "@/i18n/en";
 
 // The simulator, local files and API use stable English labels and enum values.
 // Translate those at the display boundary. User content never goes through this lookup.
+// Preserve the legacy lookup order for duplicate English strings across catalogs.
+function priority(key: string) {
+  if (key === "modelScale" || key === "osdSaving") return 2;
+  return key.startsWith("studio_") ? 1 : 0;
+}
 const labels = new Map(
   Object.entries(english)
+    .sort(([a], [b]) => priority(a) - priority(b))
     .filter(([, text]) => !text.includes("{"))
     .map(([key, text]) => [text, key as keyof typeof english]),
 );

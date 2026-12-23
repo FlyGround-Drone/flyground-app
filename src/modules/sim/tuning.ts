@@ -1,4 +1,4 @@
-import { engine } from "../catalog/engine";
+import { engine } from "@/modules/catalog/engine";
 import type { Model } from "../drones/parts";
 import { z } from "zod";
 import parameters from "../../../firmware/parameters.json";

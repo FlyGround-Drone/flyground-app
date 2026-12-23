@@ -1,3 +1,4 @@
+import { arenaIdentity } from "@/platform/reference";
 import type { DroneProfile, MapManifest, ArenaBox } from "./contracts";
 export const REFERENCE_DRONE: DroneProfile = {
   version: 1, id: "reference-5-v1", name: "Reference 5-inch", confidence: "estimated",
@@ -16,7 +17,7 @@ export const REFERENCE_DRONE: DroneProfile = {
 };
 const box = (id: string, x: number, y: number, z: number, hx: number, hy: number, hz: number, color: string, collision = true): ArenaBox => ({ id, position: { x, y, z }, half: { x: hx, y: hy, z: hz }, color, collision });
 export const ARENA: MapManifest = {
-  version: 1, id: "practice-arena", name: "Practice Arena", license: "CC0-1.0", units: "metres", frame: "ENU",
+  version: 1, ...arenaIdentity, license: "CC0-1.0", units: "metres", frame: "ENU",
   spawn: { x: -12, y: 0, z: 0.09 },
   boxes: [
     box("floor", 0, 0, -0.2, 24, 16, 0.2, "#b6c0b9"),

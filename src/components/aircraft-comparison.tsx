@@ -1,9 +1,9 @@
-import { useLabel } from "@/i18n/labels";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
-import type { DroneBuild } from "@/modules/drones/schema";
-import { describeAircraft } from "@/modules/drones/discovery";
-import { seriesEntry, speedProfile } from "@/modules/drones/series";
-import { PARAMETERS } from "@/modules/sim/tuning";
+import type { DroneBuild } from "../modules/drones/schema";
+import { describeAircraft } from "../modules/drones/discovery";
+import { seriesEntry, speedProfile } from "../modules/drones/series";
+import { PARAMETERS } from "../modules/sim/tuning";
 
 export function AircraftComparison({ selected }: { selected: DroneBuild[] }) {
   const localize = useLabel();

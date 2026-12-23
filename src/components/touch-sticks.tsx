@@ -1,8 +1,8 @@
 "use client";
 import { useRef, type PointerEvent } from "react";
-import type { InputController } from "@/modules/input/controller";
-import { STICK_SIDES, stickPosition, type StickSide } from "@/modules/input/sticks";
-import { clamp } from "@/modules/sim/math";
+import type { InputController } from "../modules/input/controller";
+import { STICK_SIDES, stickPosition, type StickSide } from "../modules/input/sticks";
+import { clamp } from "@flyground/editor/modules/sim/math";
 import { useStickLabels } from "./stick-mode";
 
 interface TouchProps {

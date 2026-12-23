@@ -2,10 +2,11 @@
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { RectangleGoggles, ScanEye } from "lucide-react";
-import { telemetry } from "@/modules/osd/telemetry";
+import { useTimeWarning } from "@/platform/deck";
+import { telemetry } from "../modules/osd/telemetry";
 import { OsdDisplay } from "./osd-display";
 import type { FlightSession } from "./use-flight-session";
-import { Button } from "./ui/button";
+import { Button } from "@flyground/editor/components/ui/button";
 
 export function GoggleToggle({ session }: { session: FlightSession }) {
   const t = useTranslations();
@@ -61,13 +62,14 @@ export function FlightOsd({ session, mode }: { session: FlightSession; mode: str
     recording,
     settings,
   } = session;
+  const timeWarning = useTimeWarning(session);
   if (!goggles || !snapshot || goggles.motion.duration) return null;
   const values = telemetry(snapshot, activeSpawn, battery.cells, battery.capacityMah, sticks.throttle);
   const signal = values.signal ?? 1;
   const urgent =
     signal < 1 / 6
       ? t("signalCritical")
-        : "";
+      : timeWarning;
   const warning =
     urgent ||
     (!values.armed

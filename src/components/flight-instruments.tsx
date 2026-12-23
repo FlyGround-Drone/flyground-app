@@ -1,10 +1,10 @@
-import { useLabel } from "@/i18n/labels";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import { LAUNCH_CLEARANCE } from "@/modules/maps/worlds";
 import Link from "next/link";
 import { Gauge, Zap } from "lucide-react";
-import { length } from "@/modules/sim/math";
-import { EXERCISES } from "@/modules/training/exercises";
+import { length } from "@flyground/editor/modules/sim/math";
+import { EXERCISES } from "../modules/training/exercises";
 import type { FlightSession } from "./use-flight-session";
 export function FlightInstruments({ session }: { session: FlightSession }) {
   const localize = useLabel();

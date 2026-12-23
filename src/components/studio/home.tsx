@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, Box, Film, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { StudioShell } from "./shell";
+import { StudioShell } from "@/components/studio/shell";
 import { blank, openDraft, drafts, remember, type Draft } from "@/modules/studio/drafts";
 
-import { useWords } from "./words";
-const Editor = dynamic(() => import("./editor"), { ssr: false });
+import { useWords } from "@flyground/editor/components/studio/words";
+const Editor = dynamic(() => import("@flyground/editor/components/studio/editor"), { ssr: false });
 
-const Video = dynamic(() => import("./video"), { ssr: false });
-const Review = dynamic(() => import("./scan-review"), { ssr: false });
+const Video = dynamic(() => import("@flyground/video/components/studio/video"), { ssr: false });
+const Review = dynamic(() => import("@flyground/video/components/studio/scan-review"), { ssr: false });
 
 export default function Home({
   user,

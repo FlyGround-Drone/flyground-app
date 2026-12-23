@@ -1,13 +1,13 @@
 "use client";
-import { useLabel } from "@/i18n/labels";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import {useRef,useState} from "react";
-import Viewport from "@/modules/render/viewport";
-import type { FlightFrames } from "@/modules/render/scene";
+import Viewport from "../modules/render/viewport";
+import type { FlightFrames } from "../modules/render/scene";
 import type { FlightMap } from "@/modules/maps/load";
-import type { ScanStatus } from "@/modules/render/spark-scene";
-import { defaultSettings } from "@/modules/input/settings";
-import { REFERENCE_DRONE } from "@/modules/sim/reference";
+import type { ScanStatus } from "@flyground/editor/modules/render/spark-scene";
+import { defaultSettings } from "../modules/input/settings";
+import { REFERENCE_DRONE } from "../modules/sim/reference";
 const noop=()=>{};
 export default function MapPreview({flightMap,diagnostics}:{flightMap:FlightMap;diagnostics:boolean}){
   const localize = useLabel();

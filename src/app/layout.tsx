@@ -1,14 +1,15 @@
-import { preferences } from "@/i18n/request";
+import { LocalLanguage } from "@/components/local-language";
+import { preferences } from "@flyground/editor/i18n/request";
 import { PreferencesProvider } from "@/components/preferences";
 import localFont from "next/font/local";
 import "./globals.css";
-import "./site.css";
+import "@flyground/editor/app/site.css";
 import "./flight.css";
-import "./preferences.css";
+import "@flyground/editor/app/preferences.css";
 import "./hangar-ui.css";
 import "./osd.css";
 const manrope = localFont({
-  src: "./manrope.woff2",
+  src: "../../packages/editor/src/app/manrope.woff2",
   weight: "400 800",
   display: "swap",
   variable: "--font-manrope",
@@ -24,6 +25,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body>
         <PreferencesProvider initial={initial}>
           {children}
+          <LocalLanguage />
         </PreferencesProvider>
       </body>
     </html>

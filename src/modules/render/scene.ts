@@ -1,15 +1,16 @@
-import { baseTiles, fullScene } from "../studio/scene";
+import { clipChase, isInterior, cameraMount } from "@/platform/renderer";
+import { baseTiles, fullScene } from "@flyground/editor/modules/studio/scene";
 import { geometry } from "../drones/assemblies";
 import { seriesEntry, type Mount } from "../drones/series";
 import { simplifyForSvg } from "./airframes/software";
-import type { PlayableMap } from "../maps/worlds";
+import type { PlayableMap } from "@/modules/maps/worlds";
 import { lighting } from "./landscape";
 import { aircraft } from "./aircraft";
 import * as THREE from "three";
 import { ARENA, REFERENCE_DRONE } from "../sim/reference";
-import { enuToView, rotate } from "../sim/math";
+import { enuToView, rotate } from "@flyground/editor/modules/sim/math";
 import type { DroneProfile, Snapshot } from "../sim/contracts";
-import { resolveMapGeometry } from "../maps/geometry";
+import { resolveMapGeometry } from "@flyground/editor/modules/maps/geometry";
 export interface FlightFrames {
   previous: Snapshot | null;
   current: Snapshot | null;
@@ -107,6 +108,7 @@ export function makeScene(
       drone.add(prop);
     }
   }
+  if (map.version === 2 && isInterior(map.id)) drone.userData.interior = map.id;
   root.add(drone);
   drone.position.set(...enuToView(map.spawn));
   drone.userData.cameraHeight = h.z * 1.3;
@@ -114,7 +116,7 @@ export function makeScene(
     const model = profile.parts.model,
       source = seriesEntry(model),
       dims = source && geometry(source, model);
-    const [x, y] = dims ? [dims.cameraX / 1000, dims.cameraHeight / 1000] : [0.062, 0.012];
+    const [x, y] = dims ? [dims.cameraX / 1000, dims.cameraHeight / 1000] : cameraMount(model);
     drone.userData.mount = source?.lens;
     drone.userData.cameraHeight = y;
     drone.userData.cameraX = x;
@@ -235,6 +237,7 @@ export function updateView(
       current.time === 0;
     camera.position.lerp(desired, jump ? 1 : 1 - Math.exp(-dt * 12));
     camera.up.set(0, 1, 0);
+    if (drone.userData.interior) clipChase(drone.userData.interior, position, camera.position, displayTime);
     target.copy(position);
   }
   drone.userData.view = view;

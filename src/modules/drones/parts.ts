@@ -1,4 +1,4 @@
-import { engine } from "../catalog/engine";
+import { engine } from "@/modules/catalog/engine";
 import { z } from "zod";
 export const { motors, packs, propellers, cameras, frames } = engine;
 export type Model = string;

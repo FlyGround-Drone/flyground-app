@@ -1,5 +1,6 @@
 "use client";
-import { useLabel } from "@/i18n/labels";
+import { track, alignmentHint } from "@/platform/events";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -7,12 +8,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileUp, Plus, Save, Trash2 } from "lucide-react";
 import { SiteHeader } from "./site-header";
-import { Button } from "./ui/button";
-import type { ArenaBox, MapManifest, Vec3 } from "@/modules/sim/contracts";
-import { IDENTITY_TRANSFORM } from "@/modules/maps/geometry";
-import { MAX_SCAN_BYTES, validateMap, validateSplatBytes } from "@/modules/maps/schema";
-import { validateMapFile, fileLimits } from "@/modules/maps/assets";
-import { listLocalMaps, saveLocalMap, mapBytes, type LocalMap } from "@/modules/maps/storage";
+import { Button } from "@flyground/editor/components/ui/button";
+import type { ArenaBox, MapManifest, Vec3 } from "../modules/sim/contracts";
+import { IDENTITY_TRANSFORM } from "@flyground/editor/modules/maps/geometry";
+import { MAX_SCAN_BYTES, validateMap, validateSplatBytes } from "@flyground/editor/modules/maps/schema";
+import { validateMapFile, fileLimits } from "@flyground/editor/modules/maps/assets";
+import { listLocalMaps, saveLocalMap, mapBytes, type LocalMap } from "../modules/maps/storage";
 import type { FlightMap } from "@/modules/maps/load";
 const MapPreview = dynamic(() => import("./map-preview"), {
   ssr: false,
@@ -126,7 +127,7 @@ export default function MapEditor({
           setRealDistance(row.manifest.transform?.scale ?? 1);
           setMessage(
             draft
-              ? "Check alignment before saving."
+              ? alignmentHint
               : "Editing a saved local map. Review alignment before saving.",
           );
         })
@@ -201,7 +202,7 @@ export default function MapEditor({
     setBusy(true);
     setError("");
     try {
-      const { readCollisionFile, softwarePreview } = await import("@/modules/maps/import");
+      const { readCollisionFile, softwarePreview } = await import("@flyground/editor/modules/maps/import");
       const mesh = await readCollisionFile(file),
         softwareMesh = await softwarePreview(mesh);
       change({ ...map, mesh, softwareMesh });
@@ -255,6 +256,7 @@ export default function MapEditor({
         return;
       }
       await saveLocalMap(entry);
+      track({ event: "feature_used", feature: "map_saved" });
       router.push("/maps");
     } catch (e) {
       setError(

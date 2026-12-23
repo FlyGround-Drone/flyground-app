@@ -1,5 +1,5 @@
 import { frames, motors, packs, propellers, type Parts } from "../drones/parts";
-import { clamp } from "./math";
+import { clamp } from "@flyground/editor/modules/sim/math";
 export const DT = 0.001,
   G = 9.80665;
 const rpmPerRad = 60 / (2 * Math.PI),

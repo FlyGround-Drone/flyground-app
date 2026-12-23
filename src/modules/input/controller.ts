@@ -1,4 +1,4 @@
-import { clamp } from "../sim/math";
+import { clamp } from "@flyground/editor/modules/sim/math";
 import { idleControls, type Controls } from "../sim/contracts";
 import { type AxisCalibration, type Settings } from "./settings";
 import { DEFAULT_STICK_MODE, STICK_LAYOUTS, type StickSide, type StickMode } from "./sticks";

@@ -1,9 +1,9 @@
 "use client";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, MoveHorizontal, MoveVertical } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useLabel } from "@/i18n/labels";
-import { AXIS_KEYS, keyLabel } from "@/modules/input/keyboard";
-import type { Settings } from "@/modules/input/settings";
+import { useLabel } from "../i18n/labels";
+import { AXIS_KEYS, keyLabel } from "../modules/input/keyboard";
+import type { Settings } from "../modules/input/settings";
 import {
   DEFAULT_STICK_MODE,
   STICK_DIRECTIONS,
@@ -14,8 +14,8 @@ import {
   type StickAxes,
   type StickMode,
   type StickSide,
-} from "@/modules/input/sticks";
-import type { Controls } from "@/modules/sim/contracts";
+} from "../modules/input/sticks";
+import type { Controls } from "../modules/sim/contracts";
 
 const axisLabels = { throttle: "throttle", yaw: "modelYaw", pitch: "modelPitch", roll: "modelRoll" } as const;
 const stickLabels = { left: "leftStick", right: "rightStick" } as const;

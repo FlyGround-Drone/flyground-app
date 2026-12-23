@@ -7,9 +7,10 @@ from pathlib import Path
 import re
 import subprocess
 
-ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = ROOT / 'vendor/px4'
-PORT = ROOT / 'firmware'
+ROOT = Path.cwd()
+SOURCE = Path(__file__).resolve().parents[1]
+UPSTREAM = SOURCE / 'vendor/px4'
+PORT = SOURCE / 'firmware'
 SDK = ROOT / '.cache/emsdk/upstream'
 SDK_COMMIT = '35ff8a6d150541276abbc6bae512ca90bcfbe220'
 EMSCRIPTEN_VERSION = '6.0.12'
@@ -20,7 +21,7 @@ def run(args, **kwargs):
 
 
 def verify():
-    lock = json.loads((ROOT / 'vendor/px4-source.json').read_text())
+    lock = json.loads((SOURCE / 'vendor/px4-source.json').read_text())
     actual = {p.relative_to(UPSTREAM).as_posix() for p in UPSTREAM.rglob('*') if p.is_file()}
     if actual != set(lock['files']):
         raise RuntimeError('PX4 source inventory differs from the reviewed subset')

@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { catalog } from "@/modules/catalog/state";
 import { buildSchema } from "@/modules/drones/schema";
 import { personalCopy } from "@/modules/drones/storage";
-import { validateMap } from "@/modules/maps/schema";
+import { validateMap } from "@flyground/editor/modules/maps/schema";
 import { ARENA } from "@/modules/sim/reference";
 import { validTrainingStart } from "@/platform/environment";
 

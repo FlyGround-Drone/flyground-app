@@ -1,10 +1,10 @@
 "use client";
-import { useLabel } from "@/i18n/labels";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { PARAMETERS, importTuning, exportTuning, type Tuning, type TuningImport } from "@/modules/sim/tuning";
-import { downloadText } from "@/lib/download";
-import { Button } from "./ui/button";
+import { PARAMETERS, importTuning, exportTuning, type Tuning, type TuningImport } from "../modules/sim/tuning";
+import { downloadText } from "@flyground/editor/lib/download";
+import { Button } from "@flyground/editor/components/ui/button";
 
 export function TuningEditor({ value, onChange }: { value: Tuning; onChange: (tuning: Tuning) => void }) {
   const localize = useLabel();

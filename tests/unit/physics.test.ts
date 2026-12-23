@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { Physics, GRAVITY, thrustCurve } from "../../src/modules/sim/physics";
@@ -5,12 +6,12 @@ import { Firmware, type FirmwareModule } from "../../src/modules/sim/firmware";
 import { ARENA, REFERENCE_DRONE } from "../../src/modules/sim/reference";
 import { defaultTuning, PARAMETERS } from "../../src/modules/sim/tuning";
 import { idleControls } from "../../src/modules/sim/contracts";
-import { rotate, unrotate, enuToNed } from "../../src/modules/sim/math";
+import { rotate, unrotate, enuToNed } from "@flyground/editor/modules/sim/math";
 
 beforeAll(async () => { await RAPIER.init(); });
 async function firmware() {
   // Native ESM import avoids bundling Emscripten's generated environment loader.
-  const url = new URL("../../public/firmware/controller.mjs", import.meta.url).href;
+  const url = pathToFileURL("public/firmware/controller.mjs").href;
   const create = (await import(/* @vite-ignore */ url)).default;
   return new Firmware(await create({ print: () => {} }) as FirmwareModule);
 }

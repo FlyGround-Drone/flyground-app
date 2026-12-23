@@ -18,8 +18,8 @@ import {
   type Item,
   type Profile,
   type Instrument,
-} from "@/modules/osd/profiles";
-import type { Readings } from "@/modules/osd/telemetry";
+} from "../modules/osd/profiles";
+import type { Readings } from "../modules/osd/telemetry";
 
 export const labels = {
   voltage: "osdVoltage",

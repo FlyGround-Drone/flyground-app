@@ -1,6 +1,6 @@
 import { frames, motors, propellers, propellerPreset } from "./parts";
 import type { DroneBuild } from "./schema";
-import { catalog } from "../catalog/state";
+import { catalog } from "@/modules/catalog/state";
 import { seriesEntry } from "./series";
 
 export const families = ["FPV", "Camera"] as const;

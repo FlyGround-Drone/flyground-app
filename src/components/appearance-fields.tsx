@@ -2,9 +2,9 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Box, RotateCcw } from "lucide-react";
-import { neutral, type Alignment } from "@/modules/drones/hangar";
+import { neutral, type Alignment } from "../modules/drones/hangar";
 import { importVisual, type Visual } from "@/modules/drones/visual";
-import { Button } from "./ui/button";
+import { Button } from "@flyground/editor/components/ui/button";
 
 export function AppearanceFields({
   value,
