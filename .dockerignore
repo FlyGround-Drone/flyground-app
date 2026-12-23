@@ -9,6 +9,8 @@
 !dependencies/**
 !upstream.lock.json
 !exports.json
+!tests/fixtures/**
+!tests/unit/**
 !public/**
 !scripts/**
 !vendor/**
