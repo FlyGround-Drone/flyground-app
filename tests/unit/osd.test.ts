@@ -9,10 +9,10 @@ import {
   place,
   profileSchema,
   profileLimit,
-} from "@/modules/osd/profiles";
-import { duration, imageSettings, luminance, motion, progress } from "@/modules/osd/video";
-import { telemetry } from "@/modules/osd/telemetry";
-import type { Snapshot } from "@/modules/sim/contracts";
+} from "../../src/modules/osd/profiles";
+import { duration, imageSettings, luminance, motion, progress } from "../../src/modules/osd/video";
+import { telemetry } from "../../src/modules/osd/telemetry";
+import type { Snapshot } from "../../src/modules/sim/contracts";
 
 describe("pilot goggles", () => {
   it("keeps the normal display by default and stores just the preset reference", () => {

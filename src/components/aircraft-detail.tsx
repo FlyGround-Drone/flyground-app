@@ -1,17 +1,18 @@
-import { useLabel } from "@/i18n/labels";
+import { aircraftCover, hasDetails } from "@/platform/aircraft";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Copy, Download, Navigation, PencilLine } from "lucide-react";
-import { DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
-import { Button } from "./ui/button";
-import { frames, motors } from "@/modules/drones/parts";
-import type { Aircraft } from "@/modules/drones/discovery";
-import { speedProfile } from "@/modules/drones/series";
+import { DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@flyground/editor/components/ui/dialog";
+import { Button } from "@flyground/editor/components/ui/button";
+import { frames, motors } from "../modules/drones/parts";
+import type { Aircraft } from "../modules/drones/discovery";
+import { speedProfile } from "../modules/drones/series";
 import { exportBuild } from "@/modules/drones/storage";
-import { downloadText } from "@/lib/download";
+import { downloadText } from "@flyground/editor/lib/download";
 
 const AircraftPreview = dynamic(() => import("./aircraft-preview"), {
   ssr: false,
@@ -19,7 +20,7 @@ const AircraftPreview = dynamic(() => import("./aircraft-preview"), {
 });
 
 export function AircraftImage({ item }: { item: Aircraft }) {
-  const cover = item.model ? "/practice.svg" : undefined;
+  const cover = aircraftCover(item);
   return cover ? (
     <Image width={550} height={362} unoptimized src={cover} alt="" />
   ) : (
@@ -203,7 +204,7 @@ export function AircraftDetail({ item, restoreFocus }: { item: Aircraft; restore
           )}
           <p className="field-hint">
             {tr("flightBehaviorComponentDataAndTuningAre")}{" "}
-            {model && frames[model].url && (
+            {model && hasDetails(model) && (
               <a href={frames[model].url} target="_blank" rel="noopener noreferrer">
                 {tr("manufacturerReference")} <ArrowUpRight size={14} />
               </a>

@@ -1,7 +1,7 @@
 import * as T from "three";
-import { loadModel } from "./load-model";
+import { loadModel } from "@flyground/editor/modules/render/load-model";
 import { neutral, type Alignment } from "../drones/hangar";
-import { visualFor } from "../drones/visual";
+import { visualFor } from "@/modules/drones/visual";
 import type { DroneProfile } from "../sim/contracts";
 
 export async function fittedModel(bytes: ArrayBuffer, profile: DroneProfile, alignment: Alignment = neutral) {

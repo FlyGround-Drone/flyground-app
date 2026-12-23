@@ -1,16 +1,17 @@
 "use client";
-import { useLabel } from "@/i18n/labels";
+import { track } from "@/platform/events";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FlightProfiles } from "./flight-profiles";
-import { seriesEntry } from "@/modules/drones/series";
+import { seriesEntry } from "../modules/drones/series";
 import { SiteHeader } from "./site-header";
-import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Button } from "@flyground/editor/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@flyground/editor/components/ui/dialog";
 import { TuningEditor } from "./tuning-editor";
-import { buildSchema, type DroneBuild } from "@/modules/drones/schema";
+import { buildSchema, type DroneBuild } from "../modules/drones/schema";
 import {
   builtinBuild,
   personalCopy,
@@ -24,13 +25,14 @@ import {
 } from "@/modules/drones/storage";
 import { type Visual } from "@/modules/drones/visual";
 import { AppearanceFields } from "./appearance-fields";
+import { useWorkshop, draftOwner, framesForEditor, unavailableAircraft } from "@/platform/workshop";
 import { PageSkeleton } from "./page-skeleton";
-import type { DroneProfile } from "@/modules/sim/contracts";
-import { downloadText } from "@/lib/download";
+import type { DroneProfile } from "../modules/sim/contracts";
+import { downloadText } from "@flyground/editor/lib/download";
 
 import dynamic from "next/dynamic";
-import { aircraft, DRONES } from "@/modules/drones/catalog";
-import { frames, partsSchema, incompatibility, type Parts } from "@/modules/drones/parts";
+import { aircraft, DRONES } from "../modules/drones/catalog";
+import { frames, partsSchema, incompatibility, type Parts } from "../modules/drones/parts";
 import { ComponentFields, Bench } from "./aircraft-parts";
 const AircraftPreview = dynamic(() => import("./aircraft-preview"), {
   ssr: false,
@@ -152,6 +154,8 @@ export default function DroneEditor() {
   const [source, setSource] = useState<Draft>();
   const [importing, setImporting] = useState(false);
   const leaving = useRef(false);
+  const workshop = useWorkshop({current, source, setSource, setBaseline, setMessage, leaving});
+  const { resumed } = workshop;
   const dirty = !!current && (JSON.stringify(current) !== baseline || source?.visual !== visual);
   useEffect(() => {
     if (!dirty || !source || !current || busy) return;
@@ -184,12 +188,12 @@ export default function DroneEditor() {
     void getHangar()
       .then(async (fleet) => {
         const id = params.get("id") ?? undefined;
-        const record = fleet.rows.find((row) => row.build.id === id);
+        const record = fleet.rows.find((row) => row.build.id === id && !row.pending?.deleted);
         const resume = params.get("resume");
-        const restored = resume ? await draftFor(fleet.owner) : undefined;
+        const restored = resume ? await draftFor(draftOwner(resume, fleet.owner)) : undefined;
         if (disposed) return;
         if (id?.startsWith("local-") && !record)
-          throw new Error("This aircraft is not in this browser.");
+          throw new Error(unavailableAircraft);
         const base = restored?.build ?? record?.build ?? builtinBuild(id);
         const duplicate = !record || params.has("duplicate");
         const draft = restored?.build ?? (duplicate ? personalCopy(base) : base);
@@ -198,6 +202,7 @@ export default function DroneEditor() {
         const appearance = previous.appearance?.custom || previous.file ? previous : {};
         const expected = restored ? restored.expected : duplicate ? null : record!.tag;
         setSource({ owner: fleet.owner, build: draft, visual: appearance, expected });
+        resumed(resume, !!restored);
         setVisual(appearance);
         if (draft.needsReview)
           setMessage(
@@ -215,7 +220,7 @@ export default function DroneEditor() {
     return () => {
       disposed = true;
     };
-  }, []);
+  }, [resumed]);
   if (!current) {
     return (
       <div className="home-shell">
@@ -266,7 +271,7 @@ export default function DroneEditor() {
     setBusy(true);
     try {
       if (!source) return;
-      await saveDraft({
+      const result = await saveDraft({
         ...source,
         visual,
         build: {
@@ -275,7 +280,9 @@ export default function DroneEditor() {
           profile: { ...parsed.data.profile, id: build.id, confidence: "experimental" },
         },
       });
+      if (!await workshop.saved(result, { ...source, build: current, visual }, build)) return;
       leaving.current = true;
+      track({ event: "feature_used", feature: "aircraft_saved" });
       router.push("/drones?selected=" + build.id);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
@@ -288,6 +295,7 @@ export default function DroneEditor() {
       className="home-shell"
       onClickCapture={(event) => {
         const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[href]");
+        if (workshop.leaveImmediately(link)) return;
         if (dirty && link && !event.ctrlKey && !event.metaKey && link.target !== "_blank") {
           event.preventDefault();
           setLeave(link.pathname + link.search);
@@ -295,6 +303,7 @@ export default function DroneEditor() {
       }}
     >
       <SiteHeader />
+      {workshop.dialog}
       <main id="main" className="library-main">
         <div className="library-heading">
           <div>
@@ -338,7 +347,7 @@ export default function DroneEditor() {
                       setPreview(nextProfile);
                     }}
                   >
-                    {DRONES.filter((d, index) => d.parts && DRONES.findIndex(p => p.parts?.model === d.parts?.model) === index).map((d) => (
+                    {framesForEditor().map((d) => (
                       <option key={d.id} value={d.parts!.model}>
                         {frames[d.parts!.model].make} · {d.name}
                       </option>
@@ -576,6 +585,7 @@ export default function DroneEditor() {
                 <TuningEditor value={build.tuning} onChange={(tuning) => update({ tuning })} />
               </details>
               {!parsed.success && <p role="status">{invalidMessage}</p>}
+              {workshop.notice}
               <div className="editor-actions">
                 <Button type="submit" disabled={busy || importing || !parsed.success}>
                   {busy ? tr("saving") : tr("saveAircraft")}

@@ -2,10 +2,10 @@
 import { useEffect, useRef } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
 import { Color, FogExp2 } from "three";
-import { baseTiles, dispose, fullScene, palette } from "../studio/scene";
-import { unpack } from "../studio/library";
-import type { MapProjectV3 } from "../studio/project";
-import type { ScanStatus } from "./spark-scene";
+import { baseTiles, dispose, fullScene, palette } from "@flyground/editor/modules/studio/scene";
+import { unpack } from "@flyground/editor/modules/studio/library";
+import type { MapProjectV3 } from "@flyground/editor/modules/studio/project";
+import type { ScanStatus } from "@flyground/editor/modules/render/spark-scene";
 export default function StudioScene({
   project,
   library,

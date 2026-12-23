@@ -3,9 +3,9 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { BatteryMedium, ChevronLeft, ChevronRight, Fan, Gauge, Weight } from "lucide-react";
-import { useLabel } from "@/i18n/labels";
-import { describeAircraft } from "@/modules/drones/discovery";
-import type { DroneBuild } from "@/modules/drones/schema";
+import { useLabel } from "../i18n/labels";
+import { describeAircraft } from "../modules/drones/discovery";
+import type { DroneBuild } from "../modules/drones/schema";
 import { AircraftImage } from "./aircraft-detail";
 
 const Preview = dynamic(() => import("./aircraft-preview"), {

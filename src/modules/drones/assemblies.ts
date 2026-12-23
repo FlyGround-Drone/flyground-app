@@ -1,7 +1,6 @@
 import type { SeriesEntry } from "./series";
-const motorEnvelope: Record<string, [number, number]> = {};
-const enclosedRadius: Record<string, number> = {};
-const batteryDimensions: Record<string, number[]> = {};
+import { enclosedRadius, motorEnvelope, batteryDimensions } from "@/platform/geometry";
+export { bodyOffset, raisedCamera, cameraDrag, diskHalfHeight, footHeight } from "@/platform/geometry";
 export function geometry(s: SeriesEntry, model: string) {
   const [length, width, h] = s.body,
     inside = s.speeds.length > 0;
@@ -55,9 +54,3 @@ export function geometry(s: SeriesEntry, model: string) {
     foot,
   };
 }
-
-export const bodyOffset : (model: string) => number = () => 3;
-export const raisedCamera : (model: string) => boolean = () => false;
-export const cameraDrag : (model: string) => number = () => 0.0013;
-export const diskHalfHeight : (model: string) => number = () => 0.002;
-export const footHeight: (model: string) => number = () => 0.008;

@@ -1,11 +1,13 @@
 import { airVelocity, type FlightConditions } from "./conditions";
-import type { FlightMap } from "../maps/load";
-import { length } from "./math";
+import type { FlightMap } from "@/modules/maps/load";
+import { soundscape } from "@/platform/sound";
+import { length } from "@flyground/editor/modules/sim/math";
 import type { Snapshot } from "./contracts";
 
 // Created only on a user gesture. No downloads, microphone or audio work in the physics worker.
 export class FlightAudio {
   constructor(private ambience?: ArrayBuffer, private map?: FlightMap) {}
+  private soundscape?:ReturnType<typeof soundscape>;
   private ctx?: AudioContext;
   private master?: GainNode;
   private air?: GainNode;
@@ -17,6 +19,7 @@ export class FlightAudio {
     master.gain.value = 0;
     master.connect(ctx.destination);
     this.master = master;
+    this.soundscape = soundscape(ctx, master, this.map);
     if (this.ambience) void ctx.decodeAudioData(this.ambience.slice(0)).then(buffer => {
       if (ctx !== this.ctx) return;
       const loop = ctx.createBufferSource(), gain = ctx.createGain();
@@ -65,6 +68,7 @@ export class FlightAudio {
     const now = this.ctx.currentTime;
     const signal = snapshot.signal ?? 1;
     const reception = snapshot.immersion ? 0.08 : signal < 0.5 && Math.sin(snapshot.time * 47) > signal ? 0.05 : signal;
+    this.soundscape?.(snapshot,reception);
     this.motors.forEach(({ source, gain }, i) => {
       const power = snapshot.motors[i];
       source.frequency.setTargetAtTime(
@@ -91,6 +95,7 @@ export class FlightAudio {
   }
   dispose() {
     void this.ctx?.close().catch(() => {});
+    this.soundscape=undefined;
     this.ctx = undefined;
     this.master = undefined;
     this.air = undefined;

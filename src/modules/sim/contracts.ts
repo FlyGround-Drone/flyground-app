@@ -1,14 +1,14 @@
 import type {FlightOptions,LiveAction} from "./flight-options";
-import type { PlayableMap } from "../maps/worlds";
-import type { CatalogVisual } from "../catalog/engine";
+import type { PlayableMap } from "@/modules/maps/worlds";
+import type { CatalogVisual } from "@/modules/catalog/engine";
 import type { Parts } from "../drones/parts";
 import type { FlightConditions } from "./conditions";
 import type { Tuning } from "./tuning";
 import type { AssistanceMode } from "../drones/schema";
 import type { ExerciseId, TrainingState } from "../training/exercises";
 import type { ReplayFrame } from "../replays/contracts";
-import type { Vec3, Quat } from "../maps/contracts";
-export type { Vec3, Quat, ArenaBox, MapTransform, MapManifest, CollisionMesh } from "../maps/contracts";
+import type { Vec3, Quat } from "@flyground/editor/modules/maps/contracts";
+export type { Vec3, Quat, ArenaBox, MapTransform, MapManifest, CollisionMesh } from "@flyground/editor/modules/maps/contracts";
 export type FlightMode = "angle" | "acro";
 export type InputSource = "keyboard" | "gamepad" | "touch";
 export interface Controls {
@@ -50,7 +50,7 @@ export type WorkerRequest =
   | { type: "record"; enabled: boolean }
   | { type: "view"; fpv: boolean };
 export type WorkerResponse =
-  | { type: "race"; state?: import("../studio/race").Progress }
+  | { type: "race"; state?: import("@flyground/editor/modules/studio/race").Progress }
   | { type: "ready"; snapshot: Snapshot }
   | { type: "snapshot"; snapshot: Snapshot }
   | { type: "training"; state: TrainingState }

@@ -4,8 +4,9 @@ import Image from "next/image";
 import { catalog, defaultDrone, defaultMap } from "@/modules/catalog/state";
 import { publicAsset } from "@/modules/catalog/public";
 import { useTranslations } from "next-intl";
+import { AccountButton, extraGroups, extraPages } from "@/platform/navigation";
 
-import { LanguageMenu } from "./preferences";
+import { LanguageMenu } from "@/components/preferences";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -19,8 +20,8 @@ import {
   SlidersHorizontal,
   ArrowUpRight,
 } from "lucide-react";
-import { Brand } from "./brand";
-import { Button } from "./ui/button";
+import { Brand } from "@flyground/editor/components/brand";
+import { Button } from "@flyground/editor/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -28,7 +29,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "./ui/dialog";
+} from "@flyground/editor/components/ui/dialog";
 
 const shortcuts = [
   { href: "/fly", label: "navFly", icon: Navigation, image: "flight" },
@@ -38,13 +39,14 @@ const shortcuts = [
 const practice = [
   { href: "/training", label: "learn", icon: GraduationCap },
   { href: "/replays", label: "replays", icon: History },
+  ...extraPages,
 ] as const;
 const groups = [
   {
     title: "navPractice",
     links: [...practice, { href: "/controls", label: "controlsDisplay", icon: SlidersHorizontal }],
   },
-
+  ...extraGroups,
 ] as const;
 const destinations = [...shortcuts, ...practice];
 export function SiteHeader() {
@@ -76,6 +78,7 @@ export function SiteHeader() {
       </nav>
       <div className="nav-actions">
         {pathname.startsWith("/drones") && <LanguageMenu inline />}
+        <AccountButton />
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button variant="ghost" className="navigation-toggle">

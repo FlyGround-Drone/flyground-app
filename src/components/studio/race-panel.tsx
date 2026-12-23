@@ -1,5 +1,6 @@
 "use client";
-import { unrotate } from "@/modules/sim/math";
+import { Board } from "@/platform/leaderboard";
+import { unrotate } from "@flyground/editor/modules/sim/math";
 import { useEffect, useState, useRef } from "react";
 import { ArrowUp, Flag, RotateCcw, Undo2 } from "lucide-react";
 import {
@@ -7,11 +8,11 @@ import {
   nextGate,
   raceDefinition,
   type Progress,
-} from "@/modules/studio/race";
+} from "@flyground/editor/modules/studio/race";
 import type { FlightMap } from "@/modules/maps/load";
-import type { Course, MapProjectV3 } from "@/modules/studio/project";
+import type { Course, MapProjectV3 } from "@flyground/editor/modules/studio/project";
 import type { useFlightSession } from "../use-flight-session";
-import { useWords } from "./words";
+import { useWords } from "@flyground/editor/components/studio/words";
 import "./race.css";
 
 function Best({ map, progress }: { map: FlightMap; progress: Progress }) {
@@ -23,7 +24,7 @@ function Best({ map, progress }: { map: FlightMap; progress: Progress }) {
     if (!hash) return;
     const key =
       "fg-best-" +
-      map.manifest.id +
+      (map.hosted?.id ?? map.manifest.id) +
       "-" +
       Array.from(hash).reduce((n, c) => Math.imul(n ^ c.charCodeAt(0), 16777619), 2166136261);
     try {
@@ -160,6 +161,18 @@ export function RacePanel({
             </div>
           ))}
         </details>
+      )}
+      {c && finished && r.eligible && map.hosted && !s.running && (
+        <Board
+          id={map.hosted.id}
+          result={{
+            progress: r,
+            course: c,
+            revision: map.hosted.revision,
+            drone: s.selectedDrone.name,
+            assistance: s.selectedBuild.assistance,
+          }}
+        />
       )}
     </div>
   );

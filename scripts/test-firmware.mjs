@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { openSync, closeSync } from "node:fs";
-import createFirmware from "../public/firmware/controller.mjs";
+import { pathToFileURL } from "node:url";
+const { default: createFirmware } = await import(pathToFileURL("public/firmware/controller.mjs"));
 
 const curve=Number(process.env.FG_CURVE??0);
 assert.ok([0,1,2].includes(curve));
@@ -27,7 +28,7 @@ segment("release", 100, () => sample());
 segment("rearm", 100, () => sample({ 11: 1 }));
 segment("invalid-mode", 1, () => sample({ 11: 1, 12: 2 }));
 await mkdir("build/reports", { recursive: true });
-const params = JSON.parse(await readFile("firmware/parameters.json", "utf8"));
+const params = JSON.parse(await readFile(new URL("../firmware/parameters.json", import.meta.url), "utf8"));
 const custom = process.env.FG_TUNED === "1";
 const values = params.map(p => Math.fround(custom ? p.min + (p.max - p.min) * 0.6 : p.default));
 for (const name of ["throttle_limit_percent", "motor_output_limit"]) values[params.findIndex(p => p.name === name)] = 100;

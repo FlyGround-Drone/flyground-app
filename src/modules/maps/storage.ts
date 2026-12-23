@@ -1,7 +1,7 @@
 import { createStore, get, update } from "idb-keyval";
 import type { MapManifest } from "../sim/contracts";
-import { validateMapFile } from "./assets";
-import { MAX_SCAN_BYTES, validateMap } from "./schema";
+import { validateMapFile } from "@flyground/editor/modules/maps/assets";
+import { MAX_SCAN_BYTES, validateMap } from "@flyground/editor/modules/maps/schema";
 export interface LocalMap { id: string; manifest: MapManifest; scan: Blob; model?: boolean; audio?: Blob; cover?: Blob; filename: string; savedAt: string }
 // One atomic record enforces the small local quota even across concurrent tabs.
 const store = () => createStore("flyground-maps-v1", "maps");

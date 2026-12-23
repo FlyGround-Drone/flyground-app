@@ -6,6 +6,11 @@
 !tsconfig.json
 !next-env.d.ts
 !src/**
+!dependencies/**
+!upstream.lock.json
+!exports.json
+!tests/fixtures/**
+!tests/unit/**
 !public/**
 !scripts/**
 !vendor/**

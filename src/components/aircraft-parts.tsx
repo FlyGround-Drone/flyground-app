@@ -1,5 +1,6 @@
 "use client";
-import { useLabel } from "@/i18n/labels";
+import { PackHint } from "@/platform/aircraft";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import {
@@ -10,9 +11,9 @@ import {
   propellers,
   propellerPreset,
   type Parts,
-} from "@/modules/drones/parts";
-import type { DroneBuild } from "@/modules/drones/schema";
-import { performance, G } from "@/modules/sim/propulsion";
+} from "../modules/drones/parts";
+import type { DroneBuild } from "../modules/drones/schema";
+import { performance, G } from "../modules/sim/propulsion";
 
 export function ComponentFields({ parts: p, change }: { parts: Parts; change: (p: Parts) => void }) {
   const localize = useLabel();
@@ -136,6 +137,7 @@ export function ComponentFields({ parts: p, change }: { parts: Parts; change: (p
         </div>
         <p className="field-hint">
           {tr("positiveOffsetsMoveWeightTowardTheNose")}{" "}
+          <PackHint model={p.model} />
         </p>
       </fieldset>
     </>

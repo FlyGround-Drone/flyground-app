@@ -7,18 +7,19 @@ import { OrbitControls } from "@react-three/drei";
 import dynamic from "next/dynamic";
 import * as THREE from "three";
 import { SVGRenderer } from "three/addons/renderers/SVGRenderer.js";
+import { useScenery, adaptiveWorld, softwareWorld } from "@/platform/scenery";
 import { FrameBudget } from "./quality";
 import { disposeScene, makeScene, updateView, setFieldOfView, type FlightFrames } from "./scene";
 import type { Settings } from "../input/settings";
 import { goggleVideo } from "./goggle-video";
 import { progress, type Goggles } from "../osd/video";
 import { paintSvg, VideoCanvas } from "../osd/software";
-import type { FlightMap } from "../maps/load";
+import type { FlightMap } from "@/modules/maps/load";
 import type { DroneProfile } from "../sim/contracts";
-import type { ScanStatus } from "./spark-scene";
+import type { ScanStatus } from "@flyground/editor/modules/render/spark-scene";
 const StudioScene = dynamic(() => import("./studio-scene"), { ssr: false });
 const ModelScene = dynamic(() => import("./model-scene"), { ssr: false });
-const SparkScene = dynamic(() => import("./spark-scene"), { ssr: false });
+const SparkScene = dynamic(() => import("@flyground/editor/modules/render/spark-scene"), { ssr: false });
 export interface RenderStats {
   fps: number;
   p95: number;
@@ -66,6 +67,7 @@ function GpuScene({
   active,
   cursor,
   ready: engineReady,
+  training,
 }: Props) {
   const highDetail = settings.quality === "high";
   const world = useMemo(
@@ -85,6 +87,7 @@ function GpuScene({
   }, [video, invalidate]);
   useEffect(() => attachAppearance(world.drone, profile, invalidate), [world, profile, invalidate]);
   const manifest = flightMap.manifest;
+  const mode = settings.quality;
   const ready = useRef(!flightMap.scan && !flightMap.model && manifest.version === 1 && !manifest.studio),
     slowSince = useRef(0);
   useEffect(() => {
@@ -102,6 +105,9 @@ function GpuScene({
     },
     [onScanStatus],
   );
+  const { queue, autoCeiling, update } = useScenery({
+    flightMap, settings, level, frames, drone: world.drone, scanStatus, active, training, diagnostics, onSlowRenderer,
+  });
   useEffect(() => {
     const canvas = gl.domElement;
     const lost = (event: Event) => {
@@ -122,9 +128,20 @@ function GpuScene({
     if (!flightMap.scan && !flightMap.model && flightMap.manifest.version === 1 && !flightMap.manifest.studio)
       onScanStatus({ ready: true, text: "Geometric arena" });
   }, [diagnostics, flightMap, onScanStatus, world]);
+  // Positive priority owns the draw for adaptive scenery. Preserve the normal
+  // fiber loop for the other locations, scans and archived replays.
   useFrame(
     (_, delta) => {
-      const deltaMs = delta * 1000;
+      let deltaMs = delta * 1000;
+      if (queue) {
+        if (!ready.current) return;
+        deltaMs = queue.begin(gl.getContext() as WebGL2RenderingContext, deltaMs);
+        if (!deltaMs) {
+          if (mode === "auto" && queue.stalled) onSlowRenderer?.();
+          else invalidate();
+          return;
+        }
+      }
       if (!preview)
         updateView(
           camera as THREE.PerspectiveCamera,
@@ -134,17 +151,19 @@ function GpuScene({
           settings.tilt,
         );
       const f = frames.current;
+      update();
+      if (!ready.current && manifest.version === 2) return;
       const now = performance.now(),
         b = budget.current;
-      const nextLevel = b.record(deltaMs, now, settings.quality, 2);
+      const nextLevel = b.record(deltaMs, now, settings.quality, autoCeiling);
       if (now - lastReport.current >= 1000) {
         const pixelCap = Math.sqrt(
-          1_400_000 /
+          (adaptiveWorld(manifest.id) && nextLevel === 2 ? 3_200_000 : 1_400_000) /
             Math.max(1, size.width * size.height),
         );
         const low = settings.quality === "auto" && b.p95 > 42 ? 0.55 : 0.75;
         const ratio = Math.min(
-          [low, 1, 1.5][level],
+          [low, 1, 1.5][adaptiveWorld(manifest.id) ? nextLevel : level],
           devicePixelRatio || 1,
           pixelCap,
         );
@@ -163,12 +182,13 @@ function GpuScene({
           if (now - slowSince.current >= 4000) onSlowRenderer?.();
         } else slowSince.current = 0;
       }
-      if (goggles) {
+      if (queue || goggles) {
         gl.render(scene, camera);
         if (goggles) video?.draw(goggles, f.current?.signal ?? 1, now);
+        queue?.submitted(gl.getContext() as WebGL2RenderingContext);
       }
     },
-    goggles ? 1 : 0,
+    queue || goggles ? 1 : 0,
   );
   return (
     <>
@@ -222,6 +242,8 @@ function SoftwareScene({
       dirty = true;
     });
     scene.add(world.root);
+    const simple =
+      flightMap.manifest.version === 2 ? softwareWorld(flightMap.manifest.id, world.terrain) : null;
     scene.background = new THREE.Color("#dce6db");
     world.axes.visible = diagnostics;
     if (preview) {
@@ -280,6 +302,10 @@ function SoftwareScene({
       const g = glasses.current;
       if (!preview) updateView(camera, world.drone, frames.current, g ? "fpv" : settings.view, settings.tilt);
       world.studioTiles?.(world.drone.position.x, -world.drone.position.z);
+      if (simple) {
+        const { x, y, z } = world.drone.position;
+        simple({ x, y: -z, z: y }, Number(world.drone.userData.time) || 0);
+      }
       renderer.render(scene, camera);
       if (g) {
         video ??= new VideoCanvas(canvas);
@@ -309,8 +335,10 @@ function SoftwareScene({
   return <div className="software-canvas" ref={host} data-testid="software-renderer" />;
 }
 function Viewport(props: Props) {
-  const powerPreference = "low-power";
   const tr = useTranslations();
+  const highPower =
+    adaptiveWorld(props.flightMap.manifest.id) && ["auto", "high"].includes(props.settings.quality);
+  const powerPreference = highPower ? "high-performance" : "low-power";
   const [capability] = useState(() => {
     try {
       const canvas = document.createElement("canvas");
@@ -374,7 +402,9 @@ function Viewport(props: Props) {
       }}
       fallback={<p>{tr("detailedGraphicsAreUnavailableChooseSimpleGraphics")}</p>}
     >
+      {/* Give each adaptive world quality selection a fresh budget, detail level and GPU queue. */}
       <GpuScene
+        key={adaptiveWorld(props.flightMap.manifest.id) ? quality : undefined}
         {...props}
         onStats={report}
         onSlowRenderer={slowRenderer}

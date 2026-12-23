@@ -2,11 +2,11 @@
 import { useEffect, useRef } from "react";
 import { useThree } from "@react-three/fiber";
 import { Group, Quaternion, Vector3 } from "three";
-import { loadModel } from "./load-model";
-import { alignmentQuaternion, IDENTITY_TRANSFORM } from "../maps/geometry";
-import { enuToView } from "../sim/math";
+import { loadModel } from "@flyground/editor/modules/render/load-model";
+import { alignmentQuaternion, IDENTITY_TRANSFORM } from "@flyground/editor/modules/maps/geometry";
+import { enuToView } from "@flyground/editor/modules/sim/math";
 import type { MapManifest } from "../sim/contracts";
-import type { ScanStatus } from "./spark-scene";
+import type { ScanStatus } from "@flyground/editor/modules/render/spark-scene";
 
 export default function ModelScene({
   bytes,

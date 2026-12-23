@@ -1,15 +1,16 @@
 "use client";
-import { useLabel } from "@/i18n/labels";
+import { track } from "@/platform/events";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ScanStatus } from "@/modules/render/spark-scene";
-import Viewport from "@/modules/render/viewport";
-import type { FlightFrames } from "@/modules/render/scene";
-import { defaultSettings } from "@/modules/input/settings";
-import { seriesEntry } from "@/modules/drones/series";
+import type { ScanStatus } from "@flyground/editor/modules/render/spark-scene";
+import Viewport from "../modules/render/viewport";
+import type { FlightFrames } from "../modules/render/scene";
+import { defaultSettings } from "../modules/input/settings";
+import { seriesEntry } from "../modules/drones/series";
 import { prepareChase } from "@/modules/drones/visual";
-import { frameAt, type Replay } from "@/modules/replays/contracts";
-import { Button } from "./ui/button";
+import { frameAt, type Replay } from "../modules/replays/contracts";
+import { Button } from "@flyground/editor/components/ui/button";
 const noop = () => {};
 export default function ReplayPlayer({ replay }: { replay: Replay }) {
   const tr = useTranslations();
@@ -140,6 +141,7 @@ function Playback({ replay }: { replay: Replay }) {
         <Button
           disabled={!status.ready}
           onClick={() => {
+            if (!playing) track({ event: "feature_used", feature: "replay_played" });
             if (cursor.current >= duration) cursor.current = 0;
             setPlaying((p) => !p);
           }}

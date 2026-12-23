@@ -1,6 +1,6 @@
 import { hasRegions, seriesEntry, speedProfile, type Region } from "../drones/series";
 import type { Controls, Snapshot, Vec3 } from "./contracts";
-import { clamp } from "./math";
+import { clamp } from "@flyground/editor/modules/sim/math";
 
 export type LiveAction = "faster" | "tiltUp" | "tiltDown";
 export type FlightOptions = { speedProfile?: number; region?: Region; tilt?: number };

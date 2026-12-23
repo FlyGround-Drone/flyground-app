@@ -1,12 +1,12 @@
 "use client";
-import { useLabel } from "@/i18n/labels";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Gamepad2 } from "lucide-react";
-import { Button } from "./ui/button";
-import { gamepadControls, readGamepads } from "@/modules/input/controller";
-import { Calibration, channels, deviceKey, selectDevice } from "@/modules/input/radio";
-import { remember, type Receiver, type Settings } from "@/modules/input/settings";
+import { Button } from "@flyground/editor/components/ui/button";
+import { gamepadControls, readGamepads } from "../modules/input/controller";
+import { Calibration, channels, deviceKey, selectDevice } from "../modules/input/radio";
+import { remember, type Receiver, type Settings } from "../modules/input/settings";
 
 const directions = {
   throttle: "Raise throttle fully, then lower it",

@@ -1,7 +1,7 @@
-import { useLabel } from "@/i18n/labels";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
-import { hasRegions, seriesEntry, speedProfile, type Region } from "@/modules/drones/series";
-import type { DroneBuild } from "@/modules/drones/schema";
+import { hasRegions, seriesEntry, speedProfile, type Region } from "../modules/drones/series";
+import type { DroneBuild } from "../modules/drones/schema";
 
 export function FlightProfiles({
   build,

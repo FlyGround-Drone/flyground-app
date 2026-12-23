@@ -1,4 +1,4 @@
-import { assistedByDefault, visualSchema } from "../catalog/engine";
+import { assistedByDefault, visualSchema } from "@/modules/catalog/engine";
 import { hasRegions, seriesEntry } from "./series";
 import { direction, frames, partsSchema, incompatibility } from "./parts";
 import { aircraft } from "./aircraft";

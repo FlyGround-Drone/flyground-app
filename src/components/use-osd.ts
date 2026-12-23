@@ -1,10 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
+import { useOsdOwner } from "@/platform/osd";
 import { loadOsd, saveOsd, type SavedOsd } from "@/modules/osd/storage";
-import { defaults, type OsdSettings } from "@/modules/osd/profiles";
+import { defaults, type OsdSettings } from "../modules/osd/profiles";
 
 export function useOsd(running = false) {
-  const owner = "local";
+  const owner = useOsdOwner();
   const [library, setLibrary] = useState<SavedOsd>();
   const [saving, setSaving] = useState(false);
   const current = library?.owner === owner ? library : undefined;
@@ -22,6 +23,7 @@ export function useOsd(running = false) {
   }, [owner, current, running]);
   return {
     settings: current?.settings ?? defaults,
+    canEdit: !!owner,
     loaded: !!current,
     offline: current?.offline,
     saving,

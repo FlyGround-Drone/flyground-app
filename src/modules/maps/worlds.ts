@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { vectorSchema } from "./schema";
+import { vectorSchema } from "@flyground/editor/modules/maps/schema";
 import type { MapManifest, Vec3 } from "../sim/contracts";
 
 // Keep replay formats distinguishable. Self-contained locations use v1.

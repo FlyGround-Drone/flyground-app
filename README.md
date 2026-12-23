@@ -28,6 +28,7 @@ Use Node 22 and npm 11.6.0. For the pinned PX4 controller you also need Python 3
 
 ```sh
 npx --yes npm@11.6.0 ci
+npm run upstream
 npm run prepare:browser
 npm run build:firmware -- --target native
 npm run dev
@@ -43,7 +44,9 @@ npx playwright install chrome
 npm run test:browser
 ```
 
-[Open an issue](https://github.com/FlyGround-Drone/flyground-app/issues) or read [Contributing](CONTRIBUTING.md) to submit changes. `npm run upstream` verifies the source snapshots without accessing other repositories.
+[Open an issue](https://github.com/FlyGround-Drone/flyground-app/issues) or read [Contributing](CONTRIBUTING.md) to submit changes.
+
+The editor and video tools are pinned in `upstream.lock.json`. `npm run upstream` installs their verified sources under the ignored `packages/` directory. Flight components and local defaults live in `src/`. Other hosts can supply their own `src/platform/` adapters.
 
 [Simulator](https://github.com/FlyGround-Drone/flyground-app) · [3D editor](https://github.com/FlyGround-Drone/flyground-map-editor) · [Video to map](https://github.com/FlyGround-Drone/flyground-video-to-map)
 

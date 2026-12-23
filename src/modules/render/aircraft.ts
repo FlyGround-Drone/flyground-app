@@ -1,10 +1,13 @@
+import { customModel } from "@/platform/renderer";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { DroneProfile } from "../sim/contracts";
 
 // Body axes in the display group: +X forward, +Y up, +Z right.
-export const aircraft: (profile: DroneProfile, detail?: boolean, tilt?: number) => T.Group = profile => {
+export function aircraft(profile: DroneProfile,detail=true,tilt?:number) {
+  const custom = customModel(profile, detail, tilt);
+  if (custom) return custom;
   const { collisionHalfExtents: h } = profile;
   const drone = new T.Group(),
     body = new T.Group();

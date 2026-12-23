@@ -15,10 +15,11 @@ import {
   type Instrument,
   type Profile,
   type Item,
-} from "@/modules/osd/profiles";
-import { sample } from "@/modules/osd/telemetry";
-import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription } from "./ui/dialog";
+} from "../modules/osd/profiles";
+import { sample } from "../modules/osd/telemetry";
+import { Button } from "@flyground/editor/components/ui/button";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription } from "@flyground/editor/components/ui/dialog";
+import { EditingHint } from "@/platform/osd";
 import type { OsdStore } from "./use-osd";
 import { OsdDisplay, labels } from "./osd-display";
 import { OsdPreview } from "./osd-preview";
@@ -123,7 +124,7 @@ function Editor({ store, close }: { store: OsdStore; close: () => void }) {
   const [blocked, setBlocked] = useState(false);
   const p = selected(draft);
   const custom = draft.custom.includes(p);
-  const editable = custom && !store.offline;
+  const editable = custom && store.canEdit && !store.offline;
   const item = p.items.find((i) => i.kind === selection);
   const name = (type: Profile["type"]) => t(type === "digital" ? "osdDji" : "osdTbs");
   function activate(id: string) {
@@ -256,6 +257,8 @@ function Editor({ store, close }: { store: OsdStore; close: () => void }) {
                 {t("osdReload")}
               </button>
             </p>
+          ) : !store.canEdit ? (
+            <EditingHint />
           ) : (
             <div className="osd-tools">
               {draft.custom.length < profileLimit ? (

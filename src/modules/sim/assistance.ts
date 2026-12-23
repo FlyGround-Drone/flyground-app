@@ -3,7 +3,7 @@ import type { Controls, Vec3 } from "./contracts";
 import type { AssistanceMode } from "../drones/schema";
 import type { Physics } from "./physics";
 import { GRAVITY } from "./physics";
-import { clamp, rotate } from "./math";
+import { clamp, rotate } from "@flyground/editor/modules/sim/math";
 
 const deadband = (value: number) => (Math.abs(value) < 0.1 ? 0 : (value - Math.sign(value) * 0.1) / 0.9);
 /** Simulator-only outer loop. Sends RC commands to the real firmware; never

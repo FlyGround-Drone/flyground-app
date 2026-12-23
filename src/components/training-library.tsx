@@ -1,14 +1,15 @@
 "use client";
-import { useLabel } from "@/i18n/labels";
+import { track } from "@/platform/events";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CircleCheck, ChevronRight, Play } from "lucide-react";
 import { SiteHeader } from "./site-header";
-import { Button } from "./ui/button";
+import { Button } from "@flyground/editor/components/ui/button";
 import { defaultDrone, defaultMap } from "@/modules/catalog/state";
-import { EXERCISES, type ExerciseId } from "@/modules/training/exercises";
-import { loadProgress, type Progress } from "@/modules/training/storage";
+import { EXERCISES, type ExerciseId } from "../modules/training/exercises";
+import { loadProgress, type Progress } from "../modules/training/storage";
 
 export default function TrainingLibrary() {
   const localize = useLabel();
@@ -66,7 +67,7 @@ export default function TrainingLibrary() {
                 <div className="card-actions">
                   <Button asChild>
                     <Link
-
+                      onClick={() => track({ event: "feature_used", feature: "lesson_selected" })}
                       prefetch={false}
                       href={
                         lesson.id === "fpv"
@@ -80,7 +81,7 @@ export default function TrainingLibrary() {
                   </Button>
                   {lesson.id !== "fpv" && (
                     <Link
-
+                      onClick={() => track({ event: "feature_used", feature: "lesson_selected" })}
                       prefetch={false}
                       className="text-button"
                       href={manual}

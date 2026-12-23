@@ -2,7 +2,7 @@ import { Mesh } from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import type { DroneBuild } from "../drones/schema";
-import { validateAircraftModel } from "../drones/model";
+import { validateAircraftModel } from "@flyground/editor/modules/drones/model";
 import { aircraft } from "./aircraft";
 
 /** Bake only the static presentation. Simulation properties never come from the file. */

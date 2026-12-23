@@ -1,2 +1,2 @@
-export { DRONES } from "../catalog/state";
+export { DRONES } from "@/modules/catalog/state";
 export { aircraft } from "./aircraft";

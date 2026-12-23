@@ -1,15 +1,16 @@
 "use client";
+import { useMeter } from "@/platform/meter";
 import { useOsd } from "./use-osd";
-import { selected } from "@/modules/osd/profiles";
-import { motion, type Goggles } from "@/modules/osd/video";
-import type { LiveAction } from "@/modules/sim/flight-options";
-import { CONTROLLER_ABI } from "@/modules/sim/tuning";
-import { replaySchema } from "@/modules/replays/contracts";
+import { selected } from "../modules/osd/profiles";
+import { motion, type Goggles } from "../modules/osd/video";
+import type { LiveAction } from "../modules/sim/flight-options";
+import { CONTROLLER_ABI } from "../modules/sim/tuning";
+import { replaySchema } from "../modules/replays/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FlightFrames } from "@/modules/render/scene";
-import { FlightInput, matchReceiver } from "@/modules/input/flight-input";
-import { FlightAudio } from "@/modules/sim/audio";
-import { STILL_AIR } from "@/modules/sim/conditions";
+import type { FlightFrames } from "../modules/render/scene";
+import { FlightInput, matchReceiver } from "../modules/input/flight-input";
+import { FlightAudio } from "../modules/sim/audio";
+import { STILL_AIR } from "../modules/sim/conditions";
 import {
   defaultSettings,
   loadSettings,
@@ -17,34 +18,35 @@ import {
   remember,
   flightSettingsSchema,
   type Settings,
-} from "@/modules/input/settings";
+} from "../modules/input/settings";
 import {
   idleControls,
   type Controls,
   type Snapshot,
   type WorkerRequest,
   type WorkerResponse,
-} from "@/modules/sim/contracts";
+} from "../modules/sim/contracts";
 import type { FlightMap } from "@/modules/maps/load";
-import type { ScanStatus } from "@/modules/render/spark-scene";
+import type { ScanStatus } from "@flyground/editor/modules/render/spark-scene";
 import { engineBytes } from "@/modules/catalog/engine";
 import { defaultDrone } from "@/modules/catalog/state";
-import { DRONES } from "@/modules/drones/catalog";
+import { DRONES } from "../modules/drones/catalog";
 import { builtinBuild } from "@/modules/drones/storage";
-import { nextGate } from "@/modules/studio/race";
-import { type DroneBuild } from "@/modules/drones/schema";
-import { type ExerciseId, type TrainingState } from "@/modules/training/exercises";
-import { saveCompletion } from "@/modules/training/storage";
-import { saveReplay } from "@/modules/replays/storage";
-import type { Replay } from "@/modules/replays/contracts";
-import type { Vec3 } from "@/modules/sim/contracts";
+import { nextGate } from "@flyground/editor/modules/studio/race";
+import { type DroneBuild } from "../modules/drones/schema";
+import { type ExerciseId, type TrainingState } from "../modules/training/exercises";
+import { saveCompletion } from "../modules/training/storage";
+import { saveReplay } from "../modules/replays/storage";
+import type { Replay } from "../modules/replays/contracts";
+import type { Vec3 } from "../modules/sim/contracts";
 
 export interface SessionOptions {
+  limited?: boolean;
   flightMap: FlightMap;
   initialBuild: DroneBuild;
   exercise?: ExerciseId;
 }
-export function useFlightSession({ flightMap, initialBuild, exercise }: SessionOptions) {
+export function useFlightSession({ limited = false, flightMap, initialBuild, exercise }: SessionOptions) {
   const [selectedBuild, setSelectedBuild] = useState(initialBuild),
     [aircraft] = useState(() => DRONES.map((d) => builtinBuild(d.id)));
   const selectedDrone = selectedBuild.profile;
@@ -59,7 +61,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
     [activeSpawn, setActiveSpawn] = useState(flightMap.manifest.spawn),
     pendingSpawn = useRef<Vec3 | null>(null),
     recordedSpawn = useRef(flightMap.manifest.spawn);
-  const [race, setRace] = useState<import("@/modules/studio/race").Progress>();
+  const [race, setRace] = useState<import("@flyground/editor/modules/studio/race").Progress>();
   const [checkpoint, setCheckpoint] = useState<Vec3 | null>(null);
   useEffect(() => {
     if (!recording && !unsavedReplay) return;
@@ -132,7 +134,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
   const fpv = !!goggles || settings.view === "fpv";
   useEffect(() => { send({ type: "view", fpv }); }, [send, fpv]);
   const adjust = useCallback((action: LiveAction) => send({ type: "adjust", action }), [send]);
-  const pause = useCallback(
+  const pauseEngine = useCallback(
     (reason = "Flight paused. Lower throttle before resuming.") => {
       runningRef.current = false;
       const hold = frozen.current ?? pendingThaw.current ?? undefined;
@@ -147,7 +149,47 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
     },
     [audio, input, send, setRunning],
   );
+  const { meter, time, block, setBlock, countdown, setCountdown } = useMeter(limited, runningRef);
+  const pause = useCallback((reason?: string) => {
+    meter?.stop();
+    pauseEngine(reason);
+  }, [meter, pauseEngine]);
+  useEffect(() => {
+    if (!meter) return;
+    const dispose = meter.mount((reason, seconds) => {
+      setCountdown(seconds);
+      setBlock(reason);
+      if (reason === "offline") {
+        if (runningRef.current) {
+          frozen.current = crypto.randomUUID();
+          runningRef.current = false;
+          pendingResume.current = null;
+          setRunning(false);
+          input.freeze();
+          audio.silence();
+          send({ type: "freeze", hold: frozen.current });
+        }
+      } else if (reason) {
+        if (reason === "expired") setEnded("connection");
+        pauseEngine("Flight paused. Check your flight time before resuming.");
+        if (captureActive.current) send({ type: "record", enabled: false });
+      } else if (frozen.current) {
+        const current = settingsRef.current;
+        if (!input.canContinue(current) || dialogRef.current) {
+          pause();
+          return;
+        }
+        pendingThaw.current = frozen.current;
+        frozen.current = null;
+        runningRef.current = true;
+        setRunning(true);
+        if (!current.muted) audio.play(current.volume);
+      }
+    });
+    return dispose;
+  }, [meter, pause, pauseEngine, send, input, audio, setRunning, setBlock, setCountdown]);
   const reset = useCallback(() => {
+    if (meter?.blocked === "offline") return;
     if (captureActive.current) {
       setStorageNotice("Stop & save the recording before resetting the aircraft.");
       return;
@@ -161,9 +203,9 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
       failedWorker.current = false;
       setEngineVersion((version) => version + 1);
     } else send({ type: "reset", spawn: flightMap.manifest.spawn });
-  }, [pause, send, flightMap]);
+  }, [pause, send, flightMap, meter]);
   const arm = useCallback(() => {
-    if (!runningRef.current) return;
+    if (!runningRef.current || meter?.blocked) return;
     const commit = () => {
       if (!runningRef.current || dialogRef.current) return false;
       if (!input.controls.arm && !input.canArm()) {
@@ -174,8 +216,11 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
       send({ type: "controls", controls: input.controls });
       return true;
     };
-    commit();
-  }, [input, send]);
+    if (input.controls.arm) {
+      if (commit()) meter?.cancelArm();
+    } else if (meter) meter.arm(commit);
+    else commit();
+  }, [input, send, meter]);
   useEffect(() => {
     let disposed = false;
     input.setMode(selectedBuild.mode, selectedBuild.speedProfile !== undefined);
@@ -195,10 +240,13 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
               selectedBuild.profile.parts?.blades,
             );
           if (data.snapshot.armingFlags && input.controls.arm) {
+            meter?.stop();
             input.rejectArm();
             send({ type: "controls", controls: input.controls });
             setNotice("Arming refused. Center sticks and lower throttle to try again.");
           } else if (data.snapshot.armed !== before?.armed) {
+            if (data.snapshot.armed) meter?.armed();
+            else meter?.stop();
             setNotice(data.snapshot.armed ? "" : "Disarmed. Lower throttle to arm again.");
           }
         }
@@ -224,6 +272,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
         setNotice("That practice point is obstructed. Choose a clear space or return to launch.");
       } else if (data.type === "paused") {
         frozen.current = pendingThaw.current = null;
+        meter?.stop();
         pendingResume.current = null;
         if (data.ended) {
           setEnded(data.ended);
@@ -288,6 +337,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
           });
       } else if (data.type === "error") {
         frozen.current = pendingThaw.current = null;
+        meter?.stop();
         runningRef.current = false;
         setRunning(false);
         input.clear();
@@ -298,6 +348,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
     };
     engine.onerror = () => {
       frozen.current = pendingThaw.current = null;
+      meter?.stop();
       if (captureActive.current)
         setStorageNotice(
           "The engine stopped unexpectedly. Its unfinished recording could not be recovered; earlier saved replays remain available.",
@@ -354,9 +405,10 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
       });
     const stop = input.listen({
       settings: () => settingsRef.current,
-      active: () => runningRef.current,
+      active: () => runningRef.current && !meter?.blocked,
       frozen: () => !!frozen.current,
-      blocked: () => dialogRef.current,
+      blocked: () => dialogRef.current || !!meter?.blocked,
+      cancelArm: () => meter?.cancelArm(),
       arm,
       pause,
       reset,
@@ -390,6 +442,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
     });
     return () => {
       disposed = true;
+      meter?.stop();
       pendingResume.current = null;
       stop();
       audio.dispose();
@@ -398,6 +451,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
     };
   }, [
     arm,
+    meter,
     adjust,
     audio,
     input,
@@ -413,6 +467,11 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
     useAircraftCamera,
   ]);
   const start = () => {
+    if (meter?.blocked) {
+      setBlock(meter.blocked);
+      meter.refresh();
+      return;
+    }
     if (!ready || !scanStatus.ready || ended || !osd.loaded || osd.saving) return;
     const current = settings.source === "gamepad" ? matchReceiver(settings) : settings;
     const warning = input.initial(current);
@@ -443,6 +502,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
     );
   };
   const selectSource = (source: Settings["source"]) => {
+    if (meter?.blocked === "offline") return;
     input.clear();
     setNotice("");
     const next = { ...settings, source };
@@ -452,6 +512,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
   const [open, setOpen] = useState(false);
   const [invalid, setInvalid] = useState("");
   const openSettings = () => {
+    if (meter?.blocked === "offline") return;
     pause();
     setInvalid("");
     setDraft(settings);
@@ -471,6 +532,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
     setNotice("");
   };
   const chooseBuild = (build: DroneBuild) => {
+    if (meter?.blocked === "offline") return;
     pendingSpawn.current = flightMap.manifest.spawn;
     pause();
     setReady(false);
@@ -481,6 +543,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
     setSelectedBuild(build);
   };
   const toggleRecording = () => {
+    if (meter?.blocked === "offline") return;
     if (recording) send({ type: "record", enabled: false });
     else {
       recordedSpawn.current = { ...activeSpawn };
@@ -496,7 +559,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
     }
   };
   function launch(action: "start" | "practice" | Vec3) {
-    if (captureActive.current || !ready) return;
+    if (captureActive.current || !ready || meter?.blocked === "offline") return;
     const course = flightMap.manifest.version === 1 && flightMap.manifest.studio?.course;
     if (typeof action === "string" && !course) return;
     const spawn =
@@ -514,7 +577,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
     send({ type: "reset", spawn, race: typeof action === "string" ? action : undefined });
   }
   const restartAtPoint = () => {
-    if (!checkpoint || captureActive.current || runningRef.current || ended === "connection") return;
+    if (!checkpoint || captureActive.current || runningRef.current || meter?.blocked === "offline" || ended === "connection") return;
     pause();
     pendingSpawn.current = { ...checkpoint };
     setReady(false);
@@ -523,6 +586,7 @@ export function useFlightSession({ flightMap, initialBuild, exercise }: SessionO
   return {
     activeSpawn, osd, goggles, toggleGoggles,
     blockInput: (open: boolean) => { dialogRef.current = open; },
+    meter, time, block, setBlock, countdown,
     flightMap,
     exercise,
     settings,

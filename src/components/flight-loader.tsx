@@ -1,6 +1,7 @@
 "use client";
 import { PageSkeleton } from "./page-skeleton";
-import { useLabel } from "@/i18n/labels";
+import { track } from "@/platform/events";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -8,9 +9,9 @@ import { useEffect, useState } from "react";
 import { defaultMap } from "@/modules/catalog/state";
 import { loadFlightMap, type FlightMap } from "@/modules/maps/load";
 import { prepareChase, visualFor, withVisual } from "@/modules/drones/visual";
-import { loadBuild } from "@/modules/drones/storage";
-import type { DroneBuild } from "@/modules/drones/schema";
-import { EXERCISES, type ExerciseId } from "@/modules/training/exercises";
+import { flightAircraft, flightStart } from "@/platform/flight-input";
+import type { DroneBuild } from "../modules/drones/schema";
+import { EXERCISES, type ExerciseId } from "../modules/training/exercises";
 const FlightDeck = dynamic(() => import("./flight-deck"), {
   ssr: false,
   loading: FlightLoading,
@@ -25,7 +26,7 @@ function FlightLoading() {
     </main>
   );
 }
-export default function FlightLoader() {
+export default function FlightLoader({ limited = false }: { limited?: boolean }) {
   const localize = useLabel();
   const tr = useTranslations();
   const [flightMap, setFlightMap] = useState<FlightMap | null>(null),
@@ -40,6 +41,7 @@ export default function FlightLoader() {
     void loadFlightMap(
       params.has("exercise") ? (training?.lesson ? training.id : "retired") : params.get("map"),
       abort.signal,
+      flightStart(params),
     )
       .then(async (map) => {
         loaded = map;
@@ -47,7 +49,7 @@ export default function FlightLoader() {
           map.dispose();
           return;
         }
-        const build = await loadBuild(params.get("drone") ?? undefined);
+        const build = await flightAircraft(params, abort.signal);
         if (build.needsReview)
           throw new Error("Review this aircraft in the workshop and save it before flying.");
         // Appearance is optional. Offline pilots can still fly the selected airframe.
@@ -71,6 +73,7 @@ export default function FlightLoader() {
       })
       .catch((error) => {
         if (!abort.signal.aborted) {
+          track({ event: "app_error", stage: "loading" });
           setError(error instanceof Error ? error.message : String(error));
         }
       });
@@ -94,5 +97,5 @@ export default function FlightLoader() {
         <p>{tr("openingYourFlightLocation")}</p>
       </main>
     );
-  return <FlightDeck flightMap={flightMap} initialBuild={build} exercise={exercise} />;
+  return <FlightDeck limited={limited} flightMap={flightMap} initialBuild={build} exercise={exercise} />;
 }

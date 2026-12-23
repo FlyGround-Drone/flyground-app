@@ -1,15 +1,15 @@
 "use client";
-import { useLabel } from "@/i18n/labels";
+import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ReceiverSettings } from "./receiver-settings";
 import { StickModeSettings } from "./stick-mode";
-import { Button } from "./ui/button";
-import { keyLabel, remapStickKeys } from "@/modules/input/keyboard";
-import { ACTIONS, DEFAULT_KEYS, type Action, type Settings } from "@/modules/input/settings";
-import { DEFAULT_STICK_MODE } from "@/modules/input/sticks";
+import { Button } from "@flyground/editor/components/ui/button";
+import { keyLabel, remapStickKeys } from "../modules/input/keyboard";
+import { ACTIONS, DEFAULT_KEYS, type Action, type Settings } from "../modules/input/settings";
+import { DEFAULT_STICK_MODE } from "../modules/input/sticks";
 
-import { seriesEntry } from "@/modules/drones/series";
+import { seriesEntry } from "../modules/drones/series";
 const labels: Record<Action, string> = {
   throttleUp: "Throttle up",
   throttleDown: "Throttle down",
