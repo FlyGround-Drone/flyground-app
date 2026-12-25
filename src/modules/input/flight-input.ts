@@ -62,6 +62,10 @@ export class FlightInput extends InputController {
     if (bindingDown(pad, g.pauseButton) || (arm && !this.switchOn)) return "release";
     const sample = this.readPad(settings, pad);
     if (sample.arm && Math.abs(sample.throttle - throttle) > 0.05 + Number.EPSILON) return "throttle";
+    // Remember releases seen during the hold. A new disarm or pause press
+    // can arrive before the first normal sample after continuation.
+    this.buttonEdge(0, arm);
+    this.buttonEdge(1, false);
     return this.sample(settings, 0, pad);
   }
   canContinue(settings: Settings) {

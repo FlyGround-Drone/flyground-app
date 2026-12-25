@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { InputController, gamepadControls, normalizeAxis } from "../../src/modules/input/controller";
-import { FlightInput } from "../../src/modules/input/flight-input";
+import { FlightInput, matchReceiver } from "../../src/modules/input/flight-input";
 import { keyLabel, remapStickKeys } from "../../src/modules/input/keyboard";
 import { defaultSettings, readSettings, settingsSchema } from "../../src/modules/input/settings";
 import { STICK_LAYOUTS, STICK_MODES, stickPosition } from "../../src/modules/input/sticks";
@@ -119,6 +119,33 @@ describe("touch stick modes", () => {
 });
 
 describe("input normalization and interruption", () => {
+  it("recognizes the first arm and pause presses after releasing both during a hold", () => {
+    const pad = {
+      id: "Standard gamepad", mapping: "standard", connected: true, index: 0,
+      axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })),
+    };
+    vi.stubGlobal("navigator", { getGamepads: () => [pad] });
+    vi.stubGlobal("document", { hidden: false, hasFocus: () => true });
+    try {
+      const input = new FlightInput();
+      const settings = matchReceiver({ ...defaultSettings(), source: "gamepad" });
+      expect(input.initial(settings)).toBe("");
+      input.toggleArm();
+      input.buttonEdge(0, true);
+      input.buttonEdge(1, true);
+      input.freeze();
+      pad.buttons[0].pressed = true;
+      expect(input.continuation(settings, 0)).toBe("release");
+      pad.buttons[0].pressed = false;
+      expect(input.continuation(settings, 0)).toMatchObject({ arm: true });
+      // The next press can arrive before the first normal input frame.
+      expect(input.buttonEdge(0, true)).toBe(true);
+      expect(input.buttonEdge(1, true)).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it.each([true, false])("releases both touch sticks during a flight hold (center hold %s)", centerHold => {
     const input = new FlightInput(), settings = defaultSettings();
     settings.source = "touch";
