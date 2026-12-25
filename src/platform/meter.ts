@@ -5,7 +5,7 @@ interface Meter {
   arm(start: () => boolean): void;
   cancelArm(): void;
   armed(): void;
-  stop(): void;
+  stop(at?: number): void;
   refresh(): void;
   mount(callback: (reason?: Block, seconds?: number) => void): () => void;
 }

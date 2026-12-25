@@ -33,6 +33,7 @@ interface Props {
   ready?: boolean;
   cursor?: number;
   frames: RefObject<FlightFrames>;
+  onFrame?: (drawn: boolean) => void;
   settings: Settings;
   onStats: (stats: RenderStats) => void;
   onContextLoss: () => void;
@@ -55,6 +56,7 @@ function displayGeometry(world: ReturnType<typeof makeScene>, hasScan: boolean, 
 function GpuScene({
   goggles,
   frames,
+  onFrame,
   settings,
   onStats,
   flightMap,
@@ -137,6 +139,7 @@ function GpuScene({
         if (!ready.current) return;
         deltaMs = queue.begin(gl.getContext() as WebGL2RenderingContext, deltaMs);
         if (!deltaMs) {
+          onFrame?.(false);
           if (mode === "auto" && queue.stalled) onSlowRenderer?.();
           else invalidate();
           return;
@@ -187,6 +190,7 @@ function GpuScene({
         if (goggles) video?.draw(goggles, f.current?.signal ?? 1, now);
         queue?.submitted(gl.getContext() as WebGL2RenderingContext);
       }
+      onFrame?.(true);
     },
     queue || goggles ? 1 : 0,
   );
@@ -213,6 +217,7 @@ function GpuScene({
 function SoftwareScene({
   goggles,
   frames,
+  onFrame,
   settings,
   onStats,
   flightMap,
@@ -307,6 +312,7 @@ function SoftwareScene({
         simple({ x, y: -z, z: y }, Number(world.drone.userData.time) || 0);
       }
       renderer.render(scene, camera);
+      onFrame?.(true);
       if (g) {
         video ??= new VideoCanvas(canvas);
         const svg = renderer.domElement as SVGSVGElement;
@@ -331,7 +337,7 @@ function SoftwareScene({
       detach?.();
       disposeScene(world.root);
     };
-  }, [frames, flightMap, profile, diagnostics, onScanStatus, preview]);
+  }, [frames, flightMap, profile, diagnostics, onScanStatus, preview, onFrame]);
   return <div className="software-canvas" ref={host} data-testid="software-renderer" />;
 }
 function Viewport(props: Props) {

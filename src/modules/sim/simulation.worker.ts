@@ -8,7 +8,7 @@ import { conditionsSchema, STILL_AIR } from "./conditions";
 import { Race, nextGate } from "@flyground/editor/modules/studio/race";
 import { degrees, point } from "@flyground/editor/modules/studio/project";
 import { Physics } from "./physics";
-import { idleControls, type Controls, type DroneProfile, type WorkerRequest, type WorkerResponse } from "./contracts";
+import { idleControls, type Controls, type DroneProfile, type Suspension, type SuspensionReason, type WorkerRequest, type WorkerResponse } from "./contracts";
 import { openWorld, worldSchema, type PlayableMap } from "@/modules/maps/worlds";
 import { validTrainingStart } from "@/platform/environment";
 import { installEngine } from "@/modules/catalog/engine";
@@ -58,6 +58,9 @@ function finishRecording(atLimit = false) {
   recorded = [];
 }
 let ended: "signal" | "water" | undefined;
+const recoveryMs = 2000;
+let suspension: Suspension | undefined;
+let nextId = 0, deadline = 0, automaticAfter = 0;
 let race: Race | undefined;
 let spawnYaw = 0;
 function practice() {
@@ -68,6 +71,7 @@ function practice() {
 }
 function pause(reason: string) {
   practice();
+  suspension = undefined;
   frozen = null;
   running = false;
   adjustments.stop();
@@ -81,9 +85,49 @@ function pause(reason: string) {
   }
   send({ type: "paused", reason, ended });
 }
+
+// Keep performance interruptions separate from the exclusive verification hold.
+// Only an explicit continuation for this snapshot may restart the clock.
+function suspend(reason: SuspensionReason, since?: number) {
+  if ((!running && !suspension) || initializing || !physics || !firmware) return;
+  const snapshot = adjustments.capture(physics.snapshot(firmware));
+  if (controls.arm !== snapshot.armed || physics.submergedSince !== null) {
+    pause("Input interrupted. Check your controller and resume explicitly.");
+    return;
+  }
+  practice();
+  const now = performance.now();
+  deadline = since === undefined ? 0 : since + recoveryMs;
+  running = false;
+  suspension = {
+    type: "suspended", id: ++nextId, reason, snapshot, throttle: controls.throttle,
+    at: suspension?.at ?? Date.now() - Math.floor(accumulator + now - lastTick),
+    automatic: now < deadline && now >= automaticAfter,
+  };
+  accumulator = 0;
+  send(suspension);
+}
+
+function requireClick(now: number) {
+  if (suspension?.automatic && now >= deadline) {
+    suspension = { ...suspension, automatic: false };
+    send(suspension);
+  }
+}
+
+function interrupted(now: number) {
+  const backlog = accumulator + now - lastTick;
+  if (now - lastInput > 250) suspend("input", Math.min(lastInput, now - backlog));
+  else if (backlog > 160) suspend("backlog", now - backlog);
+  else return false;
+  return true;
+}
+
 async function initialize() {
   if (initializing) return;
   initializing = true;
+  suspension = undefined;
+  automaticAfter = 0;
   running = false;
   finishRecording();
   try {
@@ -131,8 +175,10 @@ scope.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
   // otherwise an unrelated pause followed by resume would release it.
   if (frozen && !((data.type === "thaw" || data.type === "pause") && data.hold === frozen)) return;
   if (data.type === "freeze") {
-    if (running && physics && firmware && wasArmed) {
+    if ((running || suspension) && physics && firmware && wasArmed) {
       practice();
+      suspension = undefined;
+      accumulator = 0;
       running = false;
       frozen = data.hold;
       send({ type: "snapshot", snapshot: adjustments.capture(physics.snapshot(firmware)) });
@@ -219,6 +265,27 @@ scope.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
     return;
   }
   if (ended) return;
+  if (data.type === "suspend") {
+    suspend(data.reason);
+    return;
+  }
+  if (data.type === "continue") {
+    const now = performance.now();
+    requireClick(now);
+    if (!suspension || data.id !== suspension.id || data.automatic !== suspension.automatic) return;
+    const sample = controlsSchema.safeParse(data.controls);
+    if (!sample.success || sample.data.arm !== suspension.snapshot.armed || sample.data.mode !== controls.mode) {
+      pause("Input interrupted. Check your controller and resume explicitly.");
+      return;
+    }
+    if (suspension.automatic) automaticAfter = now + recoveryMs;
+    controls = sample.data;
+    suspension = undefined;
+    lastTick = lastInput = now;
+    running = true;
+    send({ type: "continued", id: data.id, armed: controls.arm });
+    return;
+  }
   if (data.type === "adjust") {
     if (running) adjustments.adjust(data.action);
     return;
@@ -248,6 +315,7 @@ scope.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
     return;
   }
   if (data.type === "controls" || data.type === "resume") {
+    if (suspension || (data.type === "controls" && running && interrupted(performance.now()))) return;
     const parsed = controlsSchema.safeParse(data.controls);
     if (!parsed.success || (assistance !== "off" && parsed.data.mode !== "angle")) {
       pause("Invalid controls or assisted flight mode. Select Angle for simulator assistance.");
@@ -273,18 +341,15 @@ scope.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
   }
 };
 setInterval(() => {
+  if (suspension) {
+    requireClick(performance.now());
+    return;
+  }
   if (!running || !physics || !firmware) return;
   const now = performance.now();
-  if (now - lastInput > 250) {
-    pause("Input interrupted. Check your controller and resume explicitly.");
-    return;
-  }
+  if (interrupted(now)) return;
   accumulator += now - lastTick;
   lastTick = now;
-  if (accumulator > 160) {
-    pause("This device cannot keep up with the 1 ms simulation. Close other applications or restart.");
-    return;
-  }
   const begin = performance.now(),
     count = Math.min(80, Math.floor(accumulator));
   try {

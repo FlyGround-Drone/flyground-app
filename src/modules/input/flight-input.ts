@@ -15,6 +15,7 @@ interface Actions {
   pause: (why?: string) => void;
   reset: () => void;
   deliver: (controls: Controls) => void;
+  recover: () => void;
   report: (connected: boolean) => void;
 }
 
@@ -39,13 +40,33 @@ export class FlightInput extends InputController {
     super.clear();
     this.switchOn = false;
   }
-  freeze() {
+  freeze(throttle = this.controls.throttle) {
     // The touch sticks unmount on pause. Release them as if the pilot lifted
     // both fingers, including the spring return on center-hold aircraft.
     this.pressed.clear();
+    this.touch.throttle = throttle;
     this.releaseTouch("left");
     this.releaseTouch("right");
-    this.controls = { ...this.controls, roll: 0, pitch: 0, yaw: 0 };
+    this.controls = { ...this.controls, throttle, roll: 0, pitch: 0, yaw: 0 };
+  }
+  // Sample the selected receiver again without generating an arm button edge
+  // or integrating keyboard throttle over the missing time.
+  continuation(settings: Settings, throttle: number): Controls | "lost" | "release" | "throttle" {
+    if (document.hidden || !document.hasFocus()) return "lost";
+    if (settings.source === "keyboard") this.controls.throttle = throttle;
+    if (settings.source !== "gamepad") return this.sample(settings, 0);
+    const g = settings.gamepad, pad = readGamepads()[g.index];
+    if (!compatible(pad, g)) return "lost";
+    const arm = bindingDown(pad, g.armButton);
+    if (g.armButton !== null && g.armButton < 0 && arm !== this.switchOn) return "lost";
+    if (bindingDown(pad, g.pauseButton) || (arm && !this.switchOn)) return "release";
+    const sample = this.readPad(settings, pad);
+    if (sample.arm && Math.abs(sample.throttle - throttle) > 0.05 + Number.EPSILON) return "throttle";
+    // Remember releases seen during the hold. A new disarm or pause press
+    // can arrive before the first normal sample after continuation.
+    this.buttonEdge(0, arm);
+    this.buttonEdge(1, false);
+    return this.sample(settings, 0, pad);
   }
   canContinue(settings: Settings) {
     if (!this.controls.arm || document.hidden || !document.hasFocus()) return false;
@@ -93,7 +114,14 @@ export class FlightInput extends InputController {
       const pad = s.source === "gamepad" ? readGamepads()[g.index] : null;
       const valid = compatible(pad, g);
       if (s.source === "gamepad" && !valid) disconnect();
-      if (actions.active()) {
+      if (actions.frozen()) {
+        // A physical disarm during a hold must take effect even if the
+        // switch is flipped back before the pilot clicks Resume.
+        if (valid && this.switchOn && !bindingDown(pad, g.armButton))
+          actions.pause("Input interrupted. Check your controls before resuming.");
+        else actions.recover();
+      }
+      else if (actions.active()) {
         const controls = this.sample(s, Math.min(0.2, (now - last) / 1000), pad);
         if (valid) {
           const armed = bindingDown(pad, g.armButton);

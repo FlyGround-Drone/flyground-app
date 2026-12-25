@@ -15,6 +15,12 @@ export class FrameBudget {
   }
   record(deltaMs: number, now: number, mode: Quality, ceiling = 2) {
     if (mode === "auto") this.level = Math.min(this.level, ceiling);
+    // A single blocked frame can stop input long before it affects the p95.
+    // Keep measuring slow frames, but defer the next promotion after a stall.
+    if (mode === "auto" && deltaMs > 160 && Number.isFinite(deltaMs)) {
+      this.level = 0;
+      this.lastChange = now;
+    }
     // Slow frames must remain in the budget: discarding stalls would conceal
     // overload and prevent the automatic renderer fallback on very slow devices.
     if (Number.isFinite(deltaMs) && deltaMs > 0) this.values.push(deltaMs);

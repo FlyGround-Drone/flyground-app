@@ -80,6 +80,16 @@ export class InputController {
     this.controls = { ...idleControls(), mode: this.controls.mode };
     this.touch.roll = this.touch.pitch = this.touch.yaw = this.touch.throttle = 0;
   }
+  protected readPad(settings: Settings, pad: Gamepad): Controls {
+    const { arm, mode } = this.controls;
+    const sample = { ...gamepadControls(pad, settings), arm, mode };
+    if (arm && this.centerHold && settings.gamepad.throttleCentered) {
+      const t = settings.gamepad.axes.throttle;
+      sample.throttle = (1 + normalizeAxis(pad.axes[t.index], t)) / 2;
+      if (!this.lifted && sample.throttle <= 0.55) sample.throttle = 0;
+    }
+    return sample;
+  }
   sample(settings: Settings, dt: number, pad?: Gamepad | null) {
     const arm = this.controls.arm,
       mode = this.controls.mode;
@@ -102,13 +112,7 @@ export class InputController {
         pitch: (down("pitchForward") - down("pitchBack")) * travel,
       };
     } else if (settings.source === "touch") this.controls = { ...this.touch, arm, mode };
-    else if (pad) {
-      this.controls = { ...gamepadControls(pad, settings), arm, mode };
-      if (arm && this.centerHold && settings.gamepad.throttleCentered) {
-        const t = settings.gamepad.axes.throttle;
-        this.controls.throttle = (1 + normalizeAxis(pad.axes[t.index], t)) / 2;
-      }
-    }
+    else if (pad) this.controls = this.readPad(settings, pad);
     // Keep an idle arm command until the pilot has requested a climb.
     if (this.centerHold && arm && (settings.source !== "gamepad" || settings.gamepad.throttleCentered)) {
       if (this.controls.throttle > 0.55) this.lifted = true;

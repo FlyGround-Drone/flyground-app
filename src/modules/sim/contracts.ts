@@ -37,11 +37,23 @@ export interface Snapshot {
   gimbal?:number; speedProfile?:number;
   rpm?: number[]; currentA?: number; voltage: number; batteryRemaining: number; physicsMs: number; lagMs: number;
 }
+export type SuspensionReason = "manual" | "graphics" | "context" | "input" | "backlog";
+export interface Suspension {
+  type: "suspended";
+  id: number;
+  reason: SuspensionReason;
+  automatic: boolean;
+  at: number;
+  throttle: number;
+  snapshot: Snapshot;
+}
 export type WorkerRequest =
   | { type: "adjust"; action:LiveAction }
   | { type: "init"; engine?: Uint8Array; options?: FlightOptions; conditions?: FlightConditions; map: PlayableMap; profile: DroneProfile; tuning?: Tuning; assistance?: AssistanceMode; exercise?: ExerciseId }
   | { type: "controls"; controls: Controls }
   | { type: "resume"; controls: Controls }
+  | { type: "suspend"; reason: "manual" | "graphics" | "context" }
+  | { type: "continue"; id: number; automatic: boolean; controls: Controls }
   | { type: "freeze"; hold: string }
   | { type: "thaw"; hold: string; controls: Controls }
   | { type: "pause"; hold?: string }
@@ -50,6 +62,8 @@ export type WorkerRequest =
   | { type: "record"; enabled: boolean }
   | { type: "view"; fpv: boolean };
 export type WorkerResponse =
+  | Suspension
+  | { type: "continued"; id: number; armed: boolean }
   | { type: "race"; state?: import("@flyground/editor/modules/studio/race").Progress }
   | { type: "ready"; snapshot: Snapshot }
   | { type: "snapshot"; snapshot: Snapshot }
