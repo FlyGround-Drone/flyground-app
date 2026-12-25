@@ -77,6 +77,9 @@ export default function FlightDeck(options: SessionOptions) {
     sticks,
     connected,
     pause,
+    suspend,
+    held,
+    matchThrottle,
     reset,
     arm,
     start,
@@ -124,17 +127,8 @@ export default function FlightDeck(options: SessionOptions) {
   const [help, setHelp] = useState(false),
     [stats, setStats] = useState<RenderStats>({ fps: 0, p95: 0, level: 0, renderer: "Software" });
   const onStats = useCallback((stats: RenderStats) => setStats(stats), []);
-  const onContextLoss = useCallback(
-    () => pause("Detailed graphics stopped working. Simple graphics is active; resume when ready."),
-    [pause],
-  );
-  const onSlowRenderer = useCallback(
-    () =>
-      pause(
-        "Graphics could not keep up. Switched to simple graphics with the same flight physics. Resume when ready.",
-      ),
-    [pause],
-  );
+  const onContextLoss = useCallback(() => suspend("context"), [suspend]);
+  const onSlowRenderer = useCallback(() => suspend("graphics"), [suspend]);
   const entry = seriesEntry(selectedDrone.parts?.model);
   const liveSpeed = snapshot?.speedProfile ?? selectedBuild.speedProfile;
   const elapsed = snapshot?.time ?? 0,
@@ -187,7 +181,7 @@ export default function FlightDeck(options: SessionOptions) {
             size="icon"
             aria-label={tr("flightHelp")}
             onClick={() => {
-              pause();
+              suspend();
               dialogRef.current = true;
               setHelp(true);
             }}
@@ -214,6 +208,7 @@ export default function FlightDeck(options: SessionOptions) {
               training={!!exercise}
               ready={ready}
               frames={frames}
+              onFrame={session.onFrame}
               settings={settings}
               onStats={onStats}
               onContextLoss={onContextLoss}
@@ -356,6 +351,7 @@ export default function FlightDeck(options: SessionOptions) {
                       : locationName}
             </h2>
             <p role="status">
+              {held && <strong>{tr("motorsStillArmed")} </strong>}
               {localize(error) ||
                 localize(scanStatus.error) ||
                 (!scanStatus.ready
@@ -363,7 +359,9 @@ export default function FlightDeck(options: SessionOptions) {
                   : ended
                     ? tr("flightEndedResetToFlyAgain")
                     : ready
-                      ? localize(notice) || (launch ? launch + " · " + localize(scanStatus.text) : "")
+                      ? matchThrottle && held
+                        ? tr("matchFlightThrottle", { throttle: Math.round(100 * held.throttle) })
+                        : localize(notice) || (!held && launch ? launch + " · " + localize(scanStatus.text) : "")
                       : "")}
             </p>
             <div className="launch-actions">
@@ -448,11 +446,11 @@ export default function FlightDeck(options: SessionOptions) {
                 </button>
               )}
             </div>
-            <small>
+            {!held && <small>
               {settings.source === "keyboard"
                 ? tr("armHelp",{arm:key("arm"),up:key("throttleUp"),down:key("throttleDown")})
                 : tr("armAtZeroThrottleIncreasePowerGently")}
-            </small>
+            </small>}
           </div>
         )}
         {running && !goggles && notice && (
@@ -486,7 +484,7 @@ export default function FlightDeck(options: SessionOptions) {
             <ShieldCheck size={17} />
             {armed ? tr("disarm") : tr("armMotors")}
           </Button>
-          <Button variant="secondary" disabled={!running} onClick={() => pause()} aria-label={tr("pauseFlight")}>
+          <Button variant="secondary" disabled={!running} onClick={() => suspend()} aria-label={tr("pauseFlight")}>
             <Pause size={17} />
           </Button>
           <Button

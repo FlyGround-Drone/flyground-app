@@ -23,6 +23,7 @@ import {
   idleControls,
   type Controls,
   type Snapshot,
+  type Suspension,
   type WorkerRequest,
   type WorkerResponse,
 } from "../modules/sim/contracts";
@@ -46,6 +47,14 @@ export interface SessionOptions {
   initialBuild: DroneBuild;
   exercise?: ExerciseId;
 }
+const suspensionNotices = {
+  manual: "Flight paused. Lower throttle before resuming.",
+  context: "Detailed graphics stopped working. Simple graphics is active; resume when ready.",
+  graphics: "Graphics could not keep up. Switched to simple graphics with the same flight physics. Resume when ready.",
+  input: "Input interrupted. Check your controls before resuming.",
+  backlog: "Flight paused after a slowdown. Resume when ready.",
+};
+type Recovery = { hold: Suspension; phase: "click" | "paint" | "sample" | "sent" };
 export function useFlightSession({ limited = false, flightMap, initialBuild, exercise }: SessionOptions) {
   const [selectedBuild, setSelectedBuild] = useState(initialBuild),
     [aircraft] = useState(() => DRONES.map((d) => builtinBuild(d.id)));
@@ -90,9 +99,23 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
   const [input] = useState(() => new FlightInput()),
     runningRef = useRef(false),
     frozen = useRef<string | null>(null),
+    recovery = useRef<Recovery | null>(null),
     pendingThaw = useRef<string | null>(null),
     pendingResume = useRef<{ neutral: Controls; waitForPaint: boolean } | null>(null),
     dialogRef = useRef(false);
+  const [held, setHeld] = useState<Suspension>();
+  const frameReady = useRef(true);
+  const onFrame = useCallback((drawn: boolean) => {
+    // Animation callbacks may still fire while the GPU queue is blocked.
+    frameReady.current = drawn;
+    if (drawn && recovery.current?.phase === "paint") recovery.current.phase = "sample";
+  }, []);
+  const [matchThrottle, setMatchThrottle] = useState(false);
+  const clearRecovery = useCallback(() => {
+    recovery.current = null;
+    setHeld(undefined);
+    setMatchThrottle(false);
+  }, []);
   const [engineVersion, setEngineVersion] = useState(0),
     failedWorker = useRef(false);
   const [ended, setEnded] = useState<"signal" | "water" | "connection">();
@@ -137,6 +160,7 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
   const pauseEngine = useCallback(
     (reason = "Flight paused. Lower throttle before resuming.") => {
       runningRef.current = false;
+      clearRecovery();
       const hold = frozen.current ?? pendingThaw.current ?? undefined;
       frozen.current = pendingThaw.current = null;
       pendingResume.current = null;
@@ -147,13 +171,19 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
       send({ type: "pause", hold });
       setNotice(reason);
     },
-    [audio, input, send, setRunning],
+    [audio, input, send, setRunning, clearRecovery],
   );
   const { meter, time, block, setBlock, countdown, setCountdown } = useMeter(limited, runningRef);
   const pause = useCallback((reason?: string) => {
     meter?.stop();
     pauseEngine(reason);
   }, [meter, pauseEngine]);
+  const suspend = useCallback((reason: "manual" | "graphics" | "context" = "manual") => {
+    if (meter?.blocked || frozen.current) return;
+    if (runningRef.current && !pendingResume.current && !pendingThaw.current) send({ type: "suspend", reason });
+    else if (!recovery.current) pause(suspensionNotices[reason]);
+    else if (reason !== "manual") setNotice(suspensionNotices[reason]);
+  }, [meter, pause, send]);
   useEffect(() => {
     if (!meter) return;
     const dispose = meter.mount((reason, seconds) => {
@@ -161,6 +191,7 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
       setBlock(reason);
       if (reason === "offline") {
         if (runningRef.current) {
+          clearRecovery();
           frozen.current = crypto.randomUUID();
           runningRef.current = false;
           pendingResume.current = null;
@@ -187,7 +218,7 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
       }
     });
     return dispose;
-  }, [meter, pause, pauseEngine, send, input, audio, setRunning, setBlock, setCountdown]);
+  }, [meter, pause, pauseEngine, send, input, audio, setRunning, setBlock, setCountdown, clearRecovery]);
   const reset = useCallback(() => {
     if (meter?.blocked === "offline") return;
     if (captureActive.current) {
@@ -206,6 +237,10 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
   }, [pause, send, flightMap, meter]);
   const arm = useCallback(() => {
     if (!runningRef.current || meter?.blocked) return;
+    if (recovery.current) {
+      if (input.controls.arm) pause();
+      return;
+    }
     const commit = () => {
       if (!runningRef.current || dialogRef.current) return false;
       if (!input.controls.arm && !input.canArm()) {
@@ -220,7 +255,7 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
       if (commit()) meter?.cancelArm();
     } else if (meter) meter.arm(commit);
     else commit();
-  }, [input, send, meter]);
+  }, [input, send, meter, pause]);
   useEffect(() => {
     let disposed = false;
     input.setMode(selectedBuild.mode, selectedBuild.speedProfile !== undefined);
@@ -265,12 +300,45 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
           setReady(true);
           setNotice("");
         }
+      } else if (data.type === "suspended") {
+        if (!runningRef.current || meter?.blocked || frozen.current) return;
+        if (input.controls.arm !== data.snapshot.armed) {
+          pause();
+          return;
+        }
+        meter?.stop(data.at);
+        audio.silence();
+        frames.current = { previous: data.snapshot, current: data.snapshot, receivedAt: performance.now() };
+        setSnapshot(data.snapshot);
+        if (!data.automatic && !data.snapshot.armed) {
+          pauseEngine(suspensionNotices[data.reason]);
+          return;
+        }
+        recovery.current = { hold: data, phase: data.automatic ? "paint" : "click" };
+        if (!data.automatic) {
+          runningRef.current = false;
+          setRunning(false);
+          input.freeze(data.throttle);
+          setSticks({ ...input.controls });
+          setHeld(data);
+          setNotice(data.reason === "manual" ? "" : suspensionNotices[data.reason]);
+        }
+      } else if (data.type === "continued") {
+        if (recovery.current?.hold.id !== data.id || meter?.blocked) return;
+        clearRecovery();
+        runningRef.current = true;
+        setRunning(true);
+        setSticks({ ...input.controls });
+        setNotice("");
+        if (!settingsRef.current.muted) audio.play(settingsRef.current.volume);
+        if (data.armed) meter?.armed();
       } else if (data.type === "checkpointBlocked") {
         pendingSpawn.current = null;
         setCheckpoint(null);
         setReady(true);
         setNotice("That practice point is obstructed. Choose a clear space or return to launch.");
       } else if (data.type === "paused") {
+        clearRecovery();
         frozen.current = pendingThaw.current = null;
         meter?.stop();
         pendingResume.current = null;
@@ -336,6 +404,7 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
             );
           });
       } else if (data.type === "error") {
+        clearRecovery();
         frozen.current = pendingThaw.current = null;
         meter?.stop();
         runningRef.current = false;
@@ -347,6 +416,7 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
       }
     };
     engine.onerror = () => {
+      clearRecovery();
       frozen.current = pendingThaw.current = null;
       meter?.stop();
       if (captureActive.current)
@@ -406,19 +476,47 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
     const stop = input.listen({
       settings: () => settingsRef.current,
       active: () => runningRef.current && !meter?.blocked,
-      frozen: () => !!frozen.current,
+      frozen: () => !!frozen.current || !!recovery.current,
       blocked: () => dialogRef.current || !!meter?.blocked,
       cancelArm: () => meter?.cancelArm(),
       arm,
-      pause,
+      pause: (reason) => reason ? pause(reason) : suspend(),
       reset,
       adjust,
+      recover: () => {
+        const pending = recovery.current;
+        if (pending?.phase !== "sample" || meter?.blocked || dialogRef.current || !frameReady.current) return;
+        const { id, automatic, throttle } = pending.hold;
+        const controls = input.continuation(settingsRef.current, throttle);
+        if (controls === "lost") {
+          pause("Input interrupted. Check your controls before resuming.");
+          return;
+        }
+        if (typeof controls === "string") {
+          if (!automatic) {
+            pending.phase = "click";
+            setMatchThrottle(controls === "throttle");
+            setNotice(controls === "release" ? "Release arm and pause before starting." : "");
+          }
+          return;
+        }
+        const commit = () => {
+          pending.phase = "sent";
+          send({ type: "continue", id, automatic, controls });
+          return true;
+        };
+        if (meter && controls.arm) meter.arm(commit);
+        else commit();
+      },
       deliver: (controls) => {
         if (pendingThaw.current) {
           send({ type: "thaw", hold: pendingThaw.current, controls });
           pendingThaw.current = null;
           return;
         }
+        // A pending GPU fence is not a new view for the pilot. Leave the
+        // worker input watchdog active until another frame is submitted.
+        if (!frameReady.current) return;
         const resume = pendingResume.current;
         if (resume) {
           // Input runs before paint. Let the flight UI draw once, then start
@@ -442,6 +540,7 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
     });
     return () => {
       disposed = true;
+      recovery.current = null;
       meter?.stop();
       pendingResume.current = null;
       stop();
@@ -456,6 +555,9 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
     audio,
     input,
     pause,
+    pauseEngine,
+    suspend,
+    clearRecovery,
     reset,
     send,
     engineVersion,
@@ -473,6 +575,10 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
       return;
     }
     if (!ready || !scanStatus.ready || ended || !osd.loaded || osd.saving) return;
+    if (recovery.current) {
+      if (recovery.current.phase === "click") recovery.current.phase = "sample";
+      return;
+    }
     const current = settings.source === "gamepad" ? matchReceiver(settings) : settings;
     const warning = input.initial(current);
     if (warning) {
@@ -503,6 +609,8 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
   };
   const selectSource = (source: Settings["source"]) => {
     if (meter?.blocked === "offline") return;
+    if (source === settings.source) return;
+    if (recovery.current) pause();
     input.clear();
     setNotice("");
     const next = { ...settings, source };
@@ -513,7 +621,7 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
   const [invalid, setInvalid] = useState("");
   const openSettings = () => {
     if (meter?.blocked === "offline") return;
-    pause();
+    suspend();
     setInvalid("");
     setDraft(settings);
     dialogRef.current = true;
@@ -525,6 +633,8 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
       setInvalid(parsed.error.issues[0]?.message ?? "Check your preferences.");
       return;
     }
+    const bindings = (s: Settings) => [s.source, s.keys, s.keyboardMode, s.touchMode, s.gamepad];
+    if (recovery.current && JSON.stringify(bindings(settings)) !== JSON.stringify(bindings(parsed.data))) pause();
     input.confirm(parsed.data.gamepad.index);
     updateSettings(parsed.data);
     setOpen(false);
@@ -606,6 +716,7 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
     draft,
     setDraft,
     frames,
+    onFrame,
     input,
     dialogRef,
     running,
@@ -621,6 +732,9 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
     open,
     setOpen,
     pause,
+    suspend,
+    held,
+    matchThrottle,
     reset,
     race, launch,
     arm,

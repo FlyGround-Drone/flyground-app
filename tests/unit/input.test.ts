@@ -177,6 +177,15 @@ describe("input normalization and interruption", () => {
   });
 });
 describe("graphics budget", () => {
+  it("backs off immediately after a stall in Auto and honors fixed quality", () => {
+    const b = new FrameBudget();
+    for (let i = 1; i <= 1800; i++) b.record(16, i * 16, "auto");
+    expect(b.level).toBe(2);
+    expect(b.record(400, 29200, "auto")).toBe(0);
+    for (let i = 1; i < 600; i++) b.record(16, 29200 + i * 16, "auto");
+    expect(b.level).toBe(0);
+    expect(b.record(400, 41000, "high")).toBe(2);
+  });
   it("reports sustained stalls instead of hiding them from fallback decisions", () => {
     const budget = new FrameBudget();
     for (let i = 1; i <= 30; i++) budget.record(600, i * 600, "auto");
