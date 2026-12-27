@@ -49,7 +49,7 @@ export interface Suspension {
 }
 export type WorkerRequest =
   | { type: "adjust"; action:LiveAction }
-  | { type: "init"; engine?: Uint8Array; options?: FlightOptions; conditions?: FlightConditions; map: PlayableMap; profile: DroneProfile; tuning?: Tuning; assistance?: AssistanceMode; exercise?: ExerciseId }
+  | { type: "init"; engine?: Uint8Array; worldData?: Uint8Array; options?: FlightOptions; conditions?: FlightConditions; map: PlayableMap; profile: DroneProfile; tuning?: Tuning; assistance?: AssistanceMode; exercise?: ExerciseId }
   | { type: "controls"; controls: Controls }
   | { type: "resume"; controls: Controls }
   | { type: "suspend"; reason: "manual" | "graphics" | "context" }

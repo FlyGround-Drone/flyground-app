@@ -30,6 +30,7 @@ import {
 import type { FlightMap } from "@/modules/maps/load";
 import type { ScanStatus } from "@flyground/editor/modules/render/spark-scene";
 import { engineBytes } from "@/modules/catalog/engine";
+import { worldBytes } from "@/platform/world-data";
 import { defaultDrone } from "@/modules/catalog/state";
 import { DRONES } from "../modules/drones/catalog";
 import { builtinBuild } from "@/modules/drones/storage";
@@ -460,6 +461,7 @@ export function useFlightSession({ limited = false, flightMap, initialBuild, exe
           engine.postMessage({
             type: "init",
             engine: engineBytes,
+            worldData: worldBytes(flightMap.manifest),
             conditions: exercise ? STILL_AIR : settingsRef.current.conditions,
             map: flightMap.manifest,
             profile: selectedDrone,

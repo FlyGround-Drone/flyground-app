@@ -10,6 +10,7 @@ import { defaultMap } from "@/modules/catalog/state";
 import { loadFlightMap, type FlightMap } from "@/modules/maps/load";
 import { prepareChase, visualFor, withVisual } from "@/modules/drones/visual";
 import { flightAircraft, flightStart } from "@/platform/flight-input";
+import { WorldData } from "@/platform/world-data";
 import type { DroneBuild } from "../modules/drones/schema";
 import { EXERCISES, type ExerciseId } from "../modules/training/exercises";
 const FlightDeck = dynamic(() => import("./flight-deck"), {
@@ -97,5 +98,9 @@ export default function FlightLoader({ limited = false }: { limited?: boolean })
         <p>{tr("openingYourFlightLocation")}</p>
       </main>
     );
-  return <FlightDeck limited={limited} flightMap={flightMap} initialBuild={build} exercise={exercise} />;
+  return (
+    <WorldData map={flightMap.manifest}>
+      <FlightDeck limited={limited} flightMap={flightMap} initialBuild={build} exercise={exercise} />
+    </WorldData>
+  );
 }

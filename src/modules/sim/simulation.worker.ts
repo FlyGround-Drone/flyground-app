@@ -10,7 +10,7 @@ import { degrees, point } from "@flyground/editor/modules/studio/project";
 import { Physics } from "./physics";
 import { idleControls, type Controls, type DroneProfile, type Suspension, type SuspensionReason, type WorkerRequest, type WorkerResponse } from "./contracts";
 import { openWorld, worldSchema, type PlayableMap } from "@/modules/maps/worlds";
-import { validTrainingStart } from "@/platform/environment";
+import { installWorldData, launchHeading, validTrainingStart } from "@/platform/environment";
 import { installEngine } from "@/modules/catalog/engine";
 import { assistanceSchema, profileSchema } from "../drones/schema";
 import { validateMap, vectorSchema } from "@flyground/editor/modules/maps/schema";
@@ -203,6 +203,7 @@ scope.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
       if (data.type === "init") {
         if (data.engine) installEngine(data.engine);
         selectedMap = data.map.version === 2 ? worldSchema.parse(data.map) : validateMap(data.map);
+        installWorldData(selectedMap, data.worldData);
         selectedDrone = profileSchema.parse(data.profile);
         tuning = tuningSchema.parse(data.tuning ?? aircraftTuning(selectedDrone.parts?.model));
         assistance = assistanceSchema.parse(data.assistance ?? "off");
@@ -251,7 +252,7 @@ scope.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
       p?.starts.find(
         ({ position: v }) =>
           v.x === selectedMap.spawn.x && v.y === selectedMap.spawn.y && v.z === selectedMap.spawn.z,
-      )?.yaw ?? 0;
+      )?.yaw ?? launchHeading(selectedMap);
     if (c && action) {
       const last = action === "practice" && race ? race.state.splits.length - 1 : -1;
       const marker = last >= 0 ? nextGate(c, last) : c.start;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, Box, Film, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { StudioShell } from "@/components/studio/shell";
+import { WorldData } from "@/platform/world-data";
 import { blank, openDraft, drafts, remember, type Draft } from "@/modules/studio/drafts";
 
 import { useWords } from "@flyground/editor/components/studio/words";
@@ -95,19 +96,21 @@ export default function Home({
     );
   if (d)
     return (
-      <Editor
-        key={d.id}
-        open={open}
-        initial={d}
-        user={user}
-        limited={limited}
-        exit={() => {
-          window.history.replaceState(null, "", "/create");
-          show(undefined);
-          video(false);
-          void refresh();
-        }}
-      />
+      <WorldData map={d.manifest}>
+        <Editor
+          key={d.id}
+          open={open}
+          initial={d}
+          user={user}
+          limited={limited}
+          exit={() => {
+            window.history.replaceState(null, "", "/create");
+            show(undefined);
+            video(false);
+            void refresh();
+          }}
+        />
+      </WorldData>
     );
   return (
     <StudioShell title={w(film ? "film" : "new")} intro={w(film ? "filmHint" : "question")}>
