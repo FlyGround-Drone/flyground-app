@@ -1,5 +1,6 @@
 "use client";
 import { track } from "@/platform/events";
+import { WorldData } from "@/platform/world-data";
 import { useLabel } from "../i18n/labels";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -35,7 +36,9 @@ export default function ReplayPlayer({ replay }: { replay: Replay }) {
       {prepared?.profile === profile && prepared.unavailable && (
         <p role="status">{tr("appearanceUnavailable")}</p>
       )}
-      <Playback key={replay.id} replay={replay} />
+      <WorldData map={replay.map}>
+        <Playback key={replay.id} replay={replay} />
+      </WorldData>
     </>
   );
 }
