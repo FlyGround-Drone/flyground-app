@@ -15,7 +15,7 @@ export const engine: Engine = {
   }},
   motors: { standard: {
     name: "Practice 2207", kv: 2300, grams: 31, width: 27, cells: 4, limit: 34,
-    idle: 0.06, drive: 1, loss: 0.05, ref: { v: 15, rpm: 24500, a: 26, g: 980, mm: 127, pitch: 4, blades: 3 },
+    idle: 600, drive: 1, loss: 0.05, ref: { v: 15, rpm: 24500, a: 26, g: 980, mm: 127, pitch: 4, blades: 3 },
   }},
   propellers: {
     trainer: { label:"5 × 4", diameter:127, pitch:4, blades:3, grams:4 },
@@ -27,7 +27,11 @@ export const engine: Engine = {
   },
   cameras: { compact: { name:"Compact", g:35, size:[24,36,30] } },
   series: {}, signs: {},
-  defaults: { practice: { ...Object.fromEntries(parameters.map(p => [p.name, p.default])), rate_curve: 1, roll_center: 130, pitch_center: 130, yaw_center: 120 } },
+  defaults: { practice: {
+    ...Object.fromEntries(parameters.map(p => [p.name, p.default])),
+    // The practice drive oscillates at idle even at the smallest nonzero yaw D step.
+    d_yaw: 0, rate_curve: 1, roll_center: 130, pitch_center: 130, yaw_center: 120,
+  } },
 };
 export const engineBytes: Uint8Array | undefined = undefined;
 export function installEngine(bytes: Uint8Array) {
