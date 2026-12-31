@@ -7,7 +7,7 @@ import { stockParts } from "../src/modules/drones/parts";
 import { idleControls, type Controls, type DroneProfile } from "../src/modules/sim/contracts";
 import { Firmware } from "../src/modules/sim/firmware";
 import { Physics } from "../src/modules/sim/physics";
-import { performance as bench } from "../src/modules/sim/propulsion";
+import { G, performance as bench } from "../src/modules/sim/propulsion";
 import { ARENA } from "../src/modules/sim/reference";
 import { aircraftTuning } from "../src/modules/sim/tuning";
 
@@ -113,23 +113,41 @@ const maneuvers = {
     if (settled > 0 && index >= 0) return { riseMs: 1 + index, peak };
   },
   wash({ p, step, rate, input, hover }: Flight) {
-    p.body.setLinvel({ x: 0, y: 0, z: -p.rotors[0].induced }, true);
+    // Fix the entry speed from disk loading at 1.225 kg/m³, independently of
+    // either revision's instantaneous wake state after the warmup.
+    const diskArea = Math.PI * p.drive!.radius ** 2;
+    const descent = Math.sqrt((p.profile.massKg * G) / (4 * 2 * 1.225 * diskArea));
+    p.body.setLinvel({ x: 0, y: 0, z: -descent }, true);
     for (let i = 0; i < 300; i++) step();
-    // Crosswind moves the wake away without a stick impulse.
+    // Recover with a crosswind and no roll or pitch demand.
     p.conditions = { ...p.conditions, windMs: 8 };
     input.throttle = Math.min(1, hover * 1.35);
     let peak = 0,
       energy = 0,
-      last = 0;
-    for (let ms = 1; ms <= 1000; ms++) {
-      step();
-      const w = rate(),
-        speed = Math.hypot(w.x, w.y) * degrees;
-      peak = Math.max(peak, speed);
-      energy += speed ** 2;
-      if (speed > 1) last = ms;
+      lastSwingMs = 0;
+    // A sustained wind can leave a slow pitch drift. Measure peak-to-peak
+    // motion in 100 ms windows so this does not count as persistent buffeting.
+    for (let end = 100; end <= 3000; end += 100) {
+      let minX = Infinity,
+        minY = Infinity,
+        maxX = -Infinity,
+        maxY = -Infinity;
+      for (let i = 0; i < 100; i++) {
+        step();
+        const { x, y } = rate();
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+        if (end <= 1000) {
+          const speed = Math.hypot(x, y) * degrees;
+          peak = Math.max(peak, speed);
+          energy += speed ** 2;
+        }
+      }
+      if (Math.max(maxX - minX, maxY - minY) * degrees > 1) lastSwingMs = end;
     }
-    return { peak, rms: Math.sqrt(energy / 1000), lastAbove1Ms: last };
+    return { peak, rms: Math.sqrt(energy / 1000), lastSwingMs };
   },
 };
 

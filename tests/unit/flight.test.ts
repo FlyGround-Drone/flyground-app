@@ -19,7 +19,7 @@ it("completes braking, dive recovery, a full roll, motor restart and wake exit",
   expect(result.roll.loss).toBeGreaterThan(0);
   expect(result.restart.riseMs).toBeLessThan(250);
   expect(result.wash.rms).toBeGreaterThan(0);
-  expect(result.wash.lastAbove1Ms).toBeLessThan(1000);
+  expect(result.wash.lastSwingMs).toBeLessThan(1000);
 });
 
 it("changes the response to the same throttle step when a single component changes", () => {

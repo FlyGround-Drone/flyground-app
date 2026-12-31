@@ -66,7 +66,8 @@ self.onmessage = async ({ data: short }) => {
         c.roll = t >= 1500 && t < 3000 ? 0.4 : 0;
         c.yaw = t >= 1500 && t < 3000 ? 0.35 : 0;
         applied = assist.apply(c, p, "position", 0.01, tuning.angle_limit, undefined, tuning.yaw_rate_max);
-        if (t >= 4500 && t < 5800) applied = { ...applied, throttle: t < 5300 ? 0 : 0.8 };
+        // Match the restart test's 500 ms cut, then recover for 350 ms.
+        if (t >= 4500 && t < 5350) applied = { ...applied, throttle: t < 5000 ? 0 : 0.8 };
       }
       p.step(fw, applied);
     }
@@ -75,7 +76,13 @@ self.onmessage = async ({ data: short }) => {
     maxBatchMs = Math.max(maxBatchMs, elapsed);
     maxLagMs = Math.max(maxLagMs, performance.now() - startTime - steps);
     if (steps - last >= 16) {
-      postMessage({ snapshot: p.snapshot(fw), steps });
+      const snapshot = p.snapshot(fw);
+      if (!snapshot.armed || !(snapshot.position.z > 3)) {
+        clearInterval(timer);
+        p.free();
+        throw Error("Benchmark flight left the unobstructed space above the arena.");
+      }
+      postMessage({ snapshot, steps });
       last = steps;
     }
     if (steps === 120000) {
