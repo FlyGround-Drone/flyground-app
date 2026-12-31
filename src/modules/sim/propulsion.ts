@@ -19,6 +19,8 @@ export class Drive {
   readonly torque: number;
   readonly radius: number;
   readonly pitchM: number;
+  readonly inducedFactor: number;
+  readonly wakeStep: number;
   readonly motor;
   readonly maxV: number;
   readonly maxRpm: number;
@@ -43,6 +45,8 @@ export class Drive {
     this.torque = ((cq * rho * d ** 5) / (4 * Math.PI ** 2)) * pitch ** 0.47 * blades ** 0.8;
     this.radius = d / 2;
     this.pitchM = p.pitch * 0.0254;
+    this.inducedFactor = 1 / (2 * rho * Math.PI * this.radius ** 2);
+    this.wakeStep = DT / (8 * this.radius);
     this.inertia = (0.27 * propMassG(p) * this.radius ** 2 + 0.28 * m.grams * (m.width / 2000) ** 2) / 1000;
     this.maxRpm = this.staticPoint(1, this.maxV).rpm;
   }
@@ -100,15 +104,21 @@ export class Rotor {
     const m = this.drive,
       w = this.speed,
       d = m.duty(command);
-    // Convected wake memory. Positive FRD velocity re-enters the rotor's own downwash.
+    // Recirculation peaks near one induced velocity of descent, fading smoothly
+    // at hover and in fast dives. The low-speed floor must not create a wake.
     const flow = Math.max(0.8, this.induced),
-      ratio = down / flow;
-    const ingestion = (clamp(ratio * 2, 0, 1) * clamp((2.3 - ratio) * 1.3, 0, 1)) / (1 + (cross / flow) ** 2);
-    this.wake += (ingestion - this.wake) * (1 - Math.exp((-DT * flow) / (8 * m.radius)));
+      ratio = down / flow,
+      lateral = cross / flow,
+      band = Math.max(0, ratio * (2 - ratio));
+    const ingestion = w > 0 ? (band * band * (this.induced / flow)) / (1 + lateral * lateral) : 0;
+    // Crossflow both prevents re-entry and carries an existing wake away.
+    this.wake += (ingestion - this.wake) * (1 - Math.exp(-m.wakeStep * (flow + cross)));
     this.phase += DT * (45 + flow * 4 + this.index * 5);
     const turbulence =
       this.wake * (0.16 + 0.1 * Math.sin(this.phase + this.index * 2) + 0.05 * Math.sin(2.31 * this.phase));
-    const advance = clamp(down / Math.max(2, (w * m.pitchM) / (2 * Math.PI)), -1.6, 1);
+    // Only the clean fraction of the disk gets the positive axial inflow gain.
+    const advance =
+      clamp(down / Math.max(2, (w * m.pitchM) / (2 * Math.PI)), -1.6, 1) * (down > 0 ? 1 - this.wake : 1);
     const load = m.torque * (1 + 0.18 * advance - 0.42 * turbulence);
     // Backward Euler for back EMF and viscous loss. Current-limited acceleration
     // and active braking, with no energy credit for dissipation in the ESC.
@@ -125,8 +135,8 @@ export class Rotor {
       Math.max(0, current) * Math.min(d, (emf + m.resistance * Math.max(0, current)) / Math.max(v, 0.01));
     this.reaction = current * m.kt - m.friction * this.speed;
     this.thrust =
-      m.thrust * this.speed ** 2 * (1 + 0.36 * advance - turbulence + 0.06 * clamp(cross / flow - 0.4, 0, 1));
-    const target = Math.sqrt(this.thrust / (2 * rho * Math.PI * m.radius ** 2));
+      m.thrust * this.speed ** 2 * (1 + 0.36 * advance - turbulence + 0.06 * clamp(lateral - 0.4, 0, 1));
+    const target = Math.sqrt(this.thrust * m.inducedFactor);
     this.induced += (target - this.induced) * (1 - Math.exp((-DT * Math.max(1, target)) / (3 * m.radius)));
   }
 }

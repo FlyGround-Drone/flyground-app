@@ -23,6 +23,8 @@ export class Physics {
   readonly drive?: Drive;
   readonly rotors: Rotor[] = [];
   readonly pack?: Pack;
+  private readonly hubDrag: number = 0;
+  private readonly bodyDrag?: Vec3;
   private airborne = false;
   private idle = 0;
   private contactTicks = 0;
@@ -55,6 +57,15 @@ export class Physics {
       const drive = (this.drive = new Drive(profile.parts));
       this.rotors = profile.motors.map((_, i) => new Rotor(drive, i));
       this.pack = new Pack(profile.parts);
+      // Move 10% of mean in-plane drag to the four hubs. Match the original
+      // force on both axes at 8 m/s and static hover shaft speed (rad/s).
+      const { model, camera } = profile.parts;
+      const [dx, dy, dz] = frames[model].drag;
+      const share = (0.1 * (dx + dy)) / 2;
+      const hoverSpeed = Math.sqrt((profile.massKg * G) / (4 * drive.thrust));
+      this.hubDrag = (share * 8) / (4 * hoverSpeed);
+      const extra = camera ? cameraDrag(model) : 0;
+      this.bodyDrag = { x: dx - share + extra, y: dy - share + extra / 2, z: dz + extra / 2 };
     }
     this.radius = this.drive?.radius ?? estimatedRadius(profile);
     this.world = new RAPIER.World({ x: 0, y: 0, z: -GRAVITY });
@@ -210,10 +221,10 @@ export class Physics {
     this.body.resetTorques(true);
     const air = airVelocity(velocity, this.conditions, this.time);
     const down = rotate({ x: 0, y: 0, z: 1 }, q);
-    if (this.drive && this.pack && this.profile.parts) {
+    if (this.drive && this.pack && this.bodyDrag) {
       const d = this.drive,
         pack = this.pack,
-        parts = this.profile.parts;
+        drag = this.bodyDrag;
       const a = unrotate(air, q),
         o = unrotate(omega, q),
         c = this.profile.centerOfMassFrd;
@@ -227,33 +238,31 @@ export class Physics {
         const x = r.x - c.x,
           y = r.y - c.y,
           z = r.z - c.z;
-        rotor.step(
-          commands[i],
-          pack.voltage,
-          a.z + o.x * y - o.y * x,
-          Math.hypot(a.x + o.y * z - o.z * y, a.y + o.z * x - o.x * z),
-        );
+        // All disks lie in body FRD XY. Project the hub's airspeed (v + ω × r)
+        // here, before rotating the combined drag and axial thrust back to ENU.
+        const vx = a.x + o.y * z - o.z * y,
+          vy = a.y + o.z * x - o.x * z;
+        rotor.step(commands[i], pack.voltage, a.z + o.x * y - o.y * x, Math.hypot(vx, vy));
         this.motorState[i] = clamp(rotor.rpm / d.maxRpm, 0, 1);
         const point = rotate(r, q);
         point.x += p.x;
         point.y += p.y;
         point.z += p.z;
         const lift = rotor.thrust > 0 ? rotor.thrust * this.groundLift(point, down) : 0;
-        this.body.addForceAtPoint({ x: -down.x * lift, y: -down.y * lift, z: -down.z * lift }, point, true);
+        const k = this.hubDrag * rotor.speed;
+        this.body.addForceAtPoint(rotate({ x: -k * vx, y: -k * vy, z: -lift }, q), point, true);
         yaw += motor.reactionSign * rotor.reaction;
         momentum -= motor.reactionSign * rotor.speed * d.inertia;
         current += rotor.current;
       }
-      const f = frames[parts.model],
-        [dx, dy, dz] = f.drag;
-      const extra = parts.camera ? cameraDrag(parts.model) : 0;
+      const angular = this.profile.angularDrag;
       const speed = length(a);
       this.body.addForce(
         rotate(
           {
-            x: -(dx + extra) * a.x * speed,
-            y: -(dy + extra / 2) * a.y * speed,
-            z: -(dz + extra / 2) * a.z * speed,
+            x: -drag.x * a.x * speed,
+            y: -drag.y * a.y * speed,
+            z: -drag.z * a.z * speed,
           },
           q,
         ),
@@ -262,9 +271,9 @@ export class Physics {
       this.body.addTorque(
         rotate(
           {
-            x: -o.y * momentum - o.x * f.angular,
-            y: o.x * momentum - o.y * f.angular,
-            z: yaw - o.z * f.angular,
+            x: -o.y * momentum - o.x * angular,
+            y: o.x * momentum - o.y * angular,
+            z: yaw - o.z * angular,
           },
           q,
         ),
